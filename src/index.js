@@ -34,7 +34,7 @@ import {
 } from './lib/auth.js';
 import { fail, html, json, ok } from './lib/http.js';
 import { renderConsolePage, renderLoginPage } from './templates/admin.js';
-import { renderHomePage } from './templates/home.js';
+import { AUTHOR, LICENSE_NAME, LICENSE_URL, renderHomePage, shell } from './templates/home.js';
 
 const KV_BINDING = 'BVV_KV';
 const MAX_VALUE_BYTES = 256 * 1024;
@@ -51,9 +51,12 @@ export default {
         return fail('服务器内部错误，请稍后再试。', 500);
       }
       return html(
-        `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>服务异常 · 妖精 BVV</title></head>
-         <body style="font-family:system-ui;background:#070b14;color:#eaf2ff;padding:60px">
-         <h1>服务暂时不可用</h1><p>请稍后刷新页面重试。</p></body></html>`,
+        shell({
+          title: '服务异常',
+          bodyHtml: `<h1>服务暂时不可用</h1>
+         <p>请稍后刷新页面重试。</p>
+         <p class="back"><a href="/">← 返回首页</a></p>`,
+        }),
         { status: 500 },
       );
     }
@@ -76,6 +79,11 @@ async function route(request, env, ctx) {
     return new Response('User-agent: *\nDisallow: /kvset\nDisallow: /api/\n', {
       headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' },
     });
+  }
+
+  // 静态资源（背景图等）交给 Workers Assets
+  if (/^\/[\w-]+\.(?:png|jpe?g|webp|avif|ico|svg)$/i.test(path) && env.ASSETS) {
+    return env.ASSETS.fetch(request);
   }
 
   if (path === '/license' && (method === 'GET' || method === 'HEAD')) {
@@ -435,72 +443,32 @@ async function handleImport(request, env) {
 /* ------------------------------------------------------------------ */
 
 function renderSetupGuide() {
-  return `<!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>需要初始化 · 妖精 BVV</title>
-<style>
-  body { margin:0; min-height:100vh; display:grid; place-items:center; background:#070b14;
-         color:#eaf2ff; font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif; padding:24px; }
-  .box { max-width:560px; border:1px solid rgba(110,242,200,.22); background:rgba(19,27,45,.75);
-         border-radius:18px; padding:30px; box-shadow:0 24px 70px rgba(0,0,0,.55); }
-  h1 { font-size:20px; margin:0 0 12px; }
-  p { color:#93a3bd; font-size:14px; line-height:1.7; margin:0 0 10px; }
-  code { font-family:ui-monospace,Consolas,monospace; font-size:12.5px; background:rgba(148,163,184,.14);
-         padding:2px 7px; border-radius:6px; color:#b9c7dd; }
-  pre { background:#080d18; border:1px solid rgba(148,163,184,.16); border-radius:10px;
-        padding:14px; font-size:12.5px; overflow:auto; color:#a5f3dc; }
-  a { color:#6ef2c8; }
-</style></head>
-<body><div class="box">
-  <h1>管理入口尚未初始化</h1>
+  return shell({
+    title: '需要初始化',
+    bodyHtml: `<h1>管理入口尚未初始化</h1>
   <p>请先在 Cloudflare Worker 上设置环境变量 <code>KV_ADMIN_PASSWORD</code>，然后再刷新本页。</p>
   <pre>npx wrangler secret put KV_ADMIN_PASSWORD
 npx wrangler secret put ENCRYPTION_SECRET</pre>
   <p>同时确认 <code>wrangler.toml</code> 中的 KV 命名空间已绑定为 <code>BVV_KV</code>。</p>
-  <p><a href="/">← 返回首页</a></p>
-</div></body></html>`;
+  <p class="back"><a href="/">← 返回首页</a></p>`,
+  });
 }
 
 function renderNotFound() {
-  return `<!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>页面不存在 · 妖精 BVV</title>
-<style>
-  body { margin:0; min-height:100vh; display:grid; place-items:center; background:#070b14;
-         color:#eaf2ff; font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif; }
-  .box { text-align:center; }
-  h1 { font-size:26px; margin:0 0 10px; }
-  p { color:#93a3bd; margin:0 0 18px; }
-  a { color:#6ef2c8; }
-</style></head>
-<body><div class="box">
-  <h1>404</h1>
+  return shell({
+    title: '页面不存在',
+    bodyHtml: `<h1>404</h1>
   <p>这里什么都没有，只有妖精留下的雾气。</p>
-  <a href="/">返回首页</a>
-</div></body></html>`;
+  <p class="back"><a href="/">返回首页</a></p>`,
+  });
 }
 
 function renderLicensePage() {
-  return `<!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>开源协议 · 妖精 BVV</title>
-<style>
-  body { margin:0; background:#070b14; color:#eaf2ff; font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
-         padding:40px 20px; line-height:1.75; }
-  .wrap { max-width:820px; margin:0 auto; }
-  h1 { font-size:24px; }
-  h2 { font-size:17px; margin-top:28px; }
-  p, li { color:#c7d2e4; font-size:14px; }
-  code { font-family:ui-monospace,Consolas,monospace; background:rgba(148,163,184,.14); padding:2px 6px; border-radius:5px; }
-  a { color:#6ef2c8; }
-</style></head>
-<body><div class="wrap">
-  <h1>开源协议 · 妖精 BVV</h1>
-  <p>本项目由 <strong>花林妖精</strong> 创作，以
-    <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans" target="_blank" rel="noopener noreferrer">知识共享署名—相同方式共享 4.0 国际（CC BY-SA 4.0）</a>
+  return shell({
+    title: '开源协议',
+    bodyHtml: `<h1>开源协议 · 妖精 BVV</h1>
+  <p>本项目由 <strong>${AUTHOR}</strong> 创作，以
+    <a href="${LICENSE_URL}" target="_blank" rel="noopener noreferrer">知识共享署名—相同方式共享 4.0 国际（${LICENSE_NAME}）</a>
     协议开源。</p>
   <h2>你可以自由地</h2>
   <ul>
@@ -513,9 +481,9 @@ function renderLicensePage() {
     <li><strong>相同方式共享</strong>：若你修改、转换或以本作品为基础创作，必须采用与本文相同的协议分发你的作品。</li>
     <li><strong>不得增加限制</strong>：不得适用法律条款或技术措施，限制他人依本协议行使权利。</li>
   </ul>
-  <p>协议全文：<a href="https://creativecommons.org/licenses/by-sa/4.0/legalcode.zh-hans" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0 法律文本</a></p>
-  <p><a href="/">← 返回首页</a></p>
-</div></body></html>`;
+  <p>协议全文：<a href="https://creativecommons.org/licenses/by-sa/4.0/legalcode.zh-hans" target="_blank" rel="noopener noreferrer">${LICENSE_NAME} 法律文本</a></p>
+  <p class="back"><a href="/">← 返回首页</a></p>`,
+  });
 }
 
 /* 供测试使用 */

@@ -11,25 +11,39 @@ export const LICENSE_URL = 'https://creativecommons.org/licenses/by-sa/4.0/deed.
 export const REPO_URL = 'https://github.com/EpiphyllumInLove/encrypt-bvv';
 
 const FAVICON =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236ef2c8'/%3E%3Cstop offset='1' stop-color='%23a78bfa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230b0f1a'/%3E%3Cpath d='M32 10l4.8 14.6L51 29l-14.2 4.4L32 48l-4.8-14.6L13 29l14.2-4.4z' fill='url(%23g)'/%3E%3C/svg%3E";
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f7f3ee'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%23b04a3f' stroke-width='3'/%3E%3Cpath d='M32 16v32' stroke='%23b04a3f' stroke-width='2' opacity='.55'/%3E%3C/svg%3E";
 
-/** 两个页面共用的基础样式。 */
+/** 两个页面共用的基础样式（浅色和纸质感 + 半透明磨砂玻璃）。 */
 export const BASE_CSS = `
 :root {
-  color-scheme: dark;
-  --bg: #070b14;
-  --bg-soft: #0d1424;
-  --panel: rgba(19, 27, 45, 0.72);
-  --panel-line: rgba(126, 231, 200, 0.14);
-  --ink: #eaf2ff;
-  --ink-dim: #93a3bd;
-  --ink-faint: #64748b;
-  --mint: #6ef2c8;
-  --violet: #a78bfa;
-  --pink: #fb7185;
-  --gold: #fbbf24;
-  --radius: 18px;
-  --shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+  color-scheme: light;
+
+  --ink: #2c2529;
+  --ink-soft: #4e4449;
+  --ink-faint: #6d6368;
+  --ink-ghost: #857b80;
+
+  /* 半透明的"纸"：值越小越透，能透出背景插画 */
+  --paper: rgba(255, 252, 248, 0.68);
+  --paper-strong: rgba(255, 252, 248, 0.85);
+  --paper-solid: rgba(255, 252, 248, 0.95);
+
+  --glaze: rgba(255, 255, 255, 0.62);      /* 玻璃高光描边 */
+  --line: rgba(96, 78, 82, 0.24);
+  --line-soft: rgba(96, 78, 82, 0.14);
+
+  --seal: #b0473c;      /* 朱色，用作点缀 */
+  --seal-deep: #8c3522;
+  --jade: #567a6c;
+  --gold: #9c7c38;
+
+  --radius: 14px;
+  --radius-lg: 18px;
+  --shadow: 0 16px 44px -22px rgba(60, 44, 48, 0.5);
+  --shadow-lift: 0 22px 56px -22px rgba(60, 44, 48, 0.55);
+
+  --serif: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", "STSong", Georgia, serif;
+  --sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
   --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 }
 
@@ -40,106 +54,283 @@ html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   min-height: 100vh;
-  padding: 0 20px 56px;
-  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+  padding: 0 22px 60px;
+  font-family: var(--sans);
   color: var(--ink);
-  background:
-    radial-gradient(900px 620px at 12% -8%, rgba(110, 242, 200, 0.16), transparent 62%),
-    radial-gradient(760px 560px at 92% 4%, rgba(167, 139, 250, 0.18), transparent 60%),
-    radial-gradient(720px 520px at 50% 108%, rgba(56, 189, 248, 0.12), transparent 64%),
-    var(--bg);
-  background-attachment: fixed;
-  line-height: 1.65;
+  line-height: 1.7;
   -webkit-font-smoothing: antialiased;
+  background-color: #e9ecf1;
+  background-image: url("/bg-1920.jpg");
+  background-size: cover;
+  background-position: center 30%;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
 }
 
+/* 柔光罩：把背景压淡一点，让正文始终清晰，但不遮死插画 */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
-  pointer-events: none;
-  background-image:
-    radial-gradient(1.6px 1.6px at 20% 30%, rgba(255, 255, 255, 0.55), transparent),
-    radial-gradient(1.2px 1.2px at 72% 18%, rgba(255, 255, 255, 0.4), transparent),
-    radial-gradient(1.4px 1.4px at 45% 72%, rgba(255, 255, 255, 0.35), transparent),
-    radial-gradient(1.1px 1.1px at 85% 62%, rgba(255, 255, 255, 0.42), transparent),
-    radial-gradient(1.5px 1.5px at 10% 82%, rgba(255, 255, 255, 0.3), transparent);
-  opacity: 0.7;
   z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(255, 252, 248, 0.72) 0%, rgba(255, 250, 246, 0.42) 32%, rgba(250, 245, 246, 0.66) 100%);
 }
 
-a { color: var(--mint); text-decoration: none; }
+/* 和纸纤维颗粒：用极淡噪点去掉"纯色塑料感" */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E");
+}
+
+a { color: var(--seal); text-decoration: none; }
 a:hover { text-decoration: underline; }
 
-.wrap { position: relative; z-index: 1; width: min(880px, 100%); margin: 0 auto; }
+.wrap { position: relative; z-index: 1; width: min(860px, 100%); margin: 0 auto; }
 
 .topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 26px 4px 8px;
+  padding: 30px 2px 4px;
   flex-wrap: wrap;
 }
 
-.brand { display: flex; align-items: center; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 13px; }
 
 .brand-mark {
-  width: 42px; height: 42px;
-  border-radius: 13px;
+  width: 40px; height: 40px;
+  border-radius: 50%;
   display: grid; place-items: center;
-  background: linear-gradient(135deg, rgba(110, 242, 200, 0.22), rgba(167, 139, 250, 0.26));
-  border: 1px solid rgba(110, 242, 200, 0.3);
-  box-shadow: 0 0 26px rgba(110, 242, 200, 0.16);
-  font-size: 21px;
+  font-family: var(--serif);
+  font-size: 19px;
+  color: var(--seal);
+  background: rgba(255, 252, 248, 0.6);
+  border: 1px solid rgba(176, 71, 60, 0.32);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
-.brand-text { display: flex; flex-direction: column; line-height: 1.25; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.3; }
 .brand-name {
-  font-size: 19px; font-weight: 700; letter-spacing: 0.06em;
-  background: linear-gradient(96deg, var(--mint), var(--violet) 72%);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
+  font-family: var(--serif);
+  font-size: 20px; font-weight: 700; letter-spacing: 0.08em;
+  color: var(--ink);
 }
-.brand-sub { font-size: 11.5px; letter-spacing: 0.22em; color: var(--ink-faint); text-transform: uppercase; }
+.brand-sub {
+  font-size: 10px; letter-spacing: 0.3em;
+  color: var(--ink-ghost); text-transform: uppercase;
+}
 
 .toplink {
-  font-size: 13px;
-  color: var(--ink-dim);
-  border: 1px solid var(--panel-line);
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  border: 1px solid var(--line);
   border-radius: 999px;
-  padding: 7px 15px;
-  background: rgba(255, 255, 255, 0.02);
+  padding: 7px 16px;
+  background: rgba(255, 252, 248, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   transition: 0.2s ease;
 }
-.toplink:hover { color: var(--mint); border-color: rgba(110, 242, 200, 0.42); text-decoration: none; }
+.toplink:hover { color: var(--seal); border-color: rgba(176, 71, 60, 0.4); text-decoration: none; }
 
+/* 半透明磨砂卡片 */
 .card {
-  background: var(--panel);
-  border: 1px solid var(--panel-line);
-  border-radius: var(--radius);
+  background: var(--paper);
+  border: 1px solid var(--glaze);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(20px) saturate(115%);
+  -webkit-backdrop-filter: blur(20px) saturate(115%);
 }
 
 footer {
-  margin-top: 44px;
-  padding-top: 20px;
-  border-top: 1px solid rgba(148, 163, 184, 0.12);
+  margin-top: 46px;
+  padding: 13px 18px 0;
+  border-top: 1px solid var(--line-soft);
+  background: linear-gradient(180deg, rgba(255, 252, 248, 0.5), transparent);
+  border-radius: 12px 12px 0 0;
   font-size: 12.5px;
-  color: var(--ink-faint);
+  color: var(--ink-soft);
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 18px;
+  gap: 8px 14px;
   align-items: center;
   justify-content: center;
   text-align: center;
 }
-footer .sep { opacity: 0.4; }
+footer .sep { opacity: 0.45; }
 
 @media (max-width: 560px) {
-  body { padding: 0 14px 40px; }
-  .topbar { padding-top: 18px; }
+  body { padding: 0 15px 44px; }
+  .topbar { padding-top: 20px; }
+}
+`;
+
+/** 磨砂玻璃输入框与按钮（首页 / 管理页共享）。 */
+export const FORM_CSS = `
+input[type="text"], input[type="password"], input[type="search"], textarea {
+  width: 100%;
+  background: rgba(255, 253, 250, 0.5);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 13px;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 13.5px;
+  outline: none;
+  resize: vertical;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+input:focus, textarea:focus {
+  background: rgba(255, 253, 250, 0.72);
+  border-color: rgba(176, 71, 60, 0.5);
+  box-shadow: 0 0 0 3px rgba(176, 71, 60, 0.1);
+}
+input::placeholder, textarea::placeholder { color: #9c9297; }
+
+.submit {
+  position: relative;
+  border: 0; cursor: pointer;
+  border-radius: 10px;
+  padding: 11px 22px;
+  font-size: 14px; font-weight: 600; letter-spacing: 0.08em;
+  font-family: var(--sans);
+  color: #fdf6f3;
+  background: rgba(176, 71, 60, 0.92);
+  box-shadow: 0 10px 26px -14px rgba(140, 53, 34, 0.8);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease, background 0.2s ease;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+}
+.submit:hover:not(:disabled) {
+  background: rgba(140, 53, 34, 0.95);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 32px -14px rgba(140, 53, 34, 0.85);
+}
+.submit:active:not(:disabled) { transform: translateY(0); }
+.submit:disabled { cursor: progress; opacity: 0.6; }
+
+.mini {
+  border: 1px solid var(--line);
+  background: rgba(255, 252, 248, 0.5);
+  color: var(--ink-soft);
+  border-radius: 8px;
+  padding: 6px 13px;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: 0.18s ease;
+  font-family: var(--sans);
+}
+.mini:hover:not(:disabled) { color: var(--seal); border-color: rgba(176, 71, 60, 0.42); background: rgba(255, 252, 248, 0.75); }
+.mini:disabled { opacity: 0.4; cursor: not-allowed; }
+.mini.copied { color: var(--seal); border-color: rgba(176, 71, 60, 0.55); background: rgba(176, 71, 60, 0.1); }
+.mini.danger:hover { color: var(--seal-deep); border-color: rgba(140, 53, 34, 0.5); }
+
+.label {
+  display: block;
+  font-size: 12.5px;
+  color: var(--ink-faint);
+  margin: 0 0 7px;
+  letter-spacing: 0.05em;
+}
+
+.block-head {
+  display: flex; align-items: center; gap: 9px;
+  font-family: var(--serif);
+  font-size: 13px; letter-spacing: 0.14em;
+  color: var(--ink-soft);
+  margin-bottom: 13px;
+}
+.block-head .ord {
+  font-size: 11px;
+  color: var(--seal);
+  border: 1px solid rgba(176, 71, 60, 0.3);
+  border-radius: 50%;
+  width: 20px; height: 20px;
+  display: grid; place-items: center;
+  letter-spacing: 0;
+  flex: 0 0 auto;
+}
+
+.note { font-size: 12px; color: var(--ink-faint); }
+
+.error {
+  margin: 0 0 16px; padding: 11px 14px; border-radius: 10px; font-size: 13.5px;
+  color: #7a2418; background: rgba(176, 71, 60, 0.12); border: 1px solid rgba(176, 71, 60, 0.3);
+}
+.notice {
+  margin: 0 0 16px; padding: 11px 14px; border-radius: 10px; font-size: 13.5px;
+  color: #40614f; background: rgba(86, 122, 108, 0.12); border: 1px solid rgba(86, 122, 108, 0.3);
+}
+
+@media (max-width: 1280px) {
+  body { background-image: url("/bg-1280.jpg"); }
+}
+@media (max-width: 768px) {
+  body { background-image: url("/bg-768.jpg"); background-position: center 25%; }
+}
+`;
+
+/** 独立信息页（404 / 协议 / 初始化提示）共用的浅色半透明外壳。 */
+export function shell({ title, bodyHtml }) {
+  return `<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeAttr(title)} · ${BRAND}</title>
+<meta name="author" content="${AUTHOR}">
+<meta name="theme-color" content="#e9ecf1">
+<link rel="icon" href="${FAVICON}">
+<link rel="preload" as="image" href="/bg-1920.jpg">
+<style>${BASE_CSS}${FORM_CSS}${INFO_CSS}</style>
+</head>
+<body>
+<div class="wrap"><div class="info-card card">
+  ${bodyHtml}
+</div></div>
+</body></html>`;
+}
+
+const INFO_CSS = `
+.info-card { margin: 60px auto 40px; padding: 34px 32px; max-width: 760px; }
+.info-card h1 {
+  margin: 0 0 14px;
+  font-family: var(--serif);
+  font-size: 24px; font-weight: 700;
+  color: var(--ink);
+}
+.info-card h2 {
+  margin: 26px 0 8px;
+  font-family: var(--serif);
+  font-size: 16px; font-weight: 700;
+  color: var(--ink);
+}
+.info-card p { margin: 0 0 10px; font-size: 14px; color: var(--ink-soft); }
+.info-card li { font-size: 14px; color: var(--ink-soft); }
+.info-card ul { margin: 0 0 10px; padding-left: 1.2em; }
+.info-card pre {
+  background: rgba(255, 253, 250, 0.62);
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  padding: 13px 14px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  overflow: auto;
+  color: var(--ink-soft);
+  margin: 8px 0 10px;
+}
+.info-card .back { margin-top: 22px; }
+
+@media (max-width: 560px) {
+  .info-card { margin-top: 32px; padding: 26px 22px; }
 }
 `;
 
@@ -152,21 +343,22 @@ export function renderHomePage({ siteTitle = BRAND } = {}) {
 <title>${escapeAttr(siteTitle)} · 输入 BV 号获取视频密文</title>
 <meta name="description" content="输入 Bilibili 视频链接、b23.tv 短链、BV 号或 AV 号，即可获取视频封面、标题与对应密文。">
 <meta name="author" content="${AUTHOR}">
-<meta name="theme-color" content="#070b14">
+<meta name="theme-color" content="#e9ecf1">
 <meta property="og:title" content="${escapeAttr(siteTitle)}">
 <meta property="og:description" content="输入 BV 号，获取视频封面、标题与密文。">
 <meta property="og:type" content="website">
 <link rel="icon" href="${FAVICON}">
-<style>${BASE_CSS}${HOME_CSS}</style>
+<link rel="preload" as="image" href="/bg-1920.jpg">
+<style>${BASE_CSS}${FORM_CSS}${HOME_CSS}</style>
 </head>
 <body>
 <div class="wrap">
   <header class="topbar">
     <div class="brand">
-      <div class="brand-mark" aria-hidden="true">✦</div>
+      <div class="brand-mark" aria-hidden="true">妖</div>
       <div class="brand-text">
         <span class="brand-name">妖精 BVV</span>
-        <span class="brand-sub">Fairy Bilibili Vault</span>
+        <span class="brand-sub">Fairy Vault</span>
       </div>
     </div>
     <a class="toplink" href="/kvset">管理入口</a>
@@ -174,14 +366,13 @@ export function renderHomePage({ siteTitle = BRAND } = {}) {
 
   <main>
     <section class="hero">
-      <h1>把视频<strong>封印</strong>成一串密文</h1>
-      <p>粘贴 Bilibili 视频链接、b23.tv 短链，或直接输入 BV / AV 号（前缀大小写不限），即可取回封面、标题与密文。</p>
+      <h1>把一段视频<br>封进<span class="accent">密文</span>里</h1>
+      <p class="hero-sub">粘贴 Bilibili 视频链接、b23.tv 短链，或直接输入 BV / AV 号 —— 前缀大小写随意。取回封面、标题与密文。</p>
     </section>
 
     <section class="card search" aria-label="视频查询">
       <form id="lookupForm" autocomplete="off" novalidate>
         <div class="field">
-          <span class="field-icon" aria-hidden="true">⌕</span>
           <input
             id="videoInput"
             name="video"
@@ -199,15 +390,15 @@ export function renderHomePage({ siteTitle = BRAND } = {}) {
         </div>
       </form>
       <p class="hint">
-        支持：完整链接 · b23.tv 短链 · <code>BV1xx411c7mD</code> · <code>av170001</code> · <code>aV170001</code>
+        支持：完整链接 · b23.tv 短链 · <code>BV1xx411c7mD</code> · <code>bv1xx411c7mD</code> · <code>av170001</code> · <code>aV170001</code>
       </p>
       <p id="errorBox" class="error" role="alert" hidden></p>
     </section>
 
     <section id="result" class="result" hidden aria-live="polite">
       <div class="stack">
-        <article class="card block" id="coverBlock">
-          <div class="block-head"><span class="dot"></span>视频封面</div>
+        <article class="card block">
+          <div class="block-head"><span class="ord">一</span>视频封面</div>
           <div class="cover-frame">
             <a id="coverLink" href="#" target="_blank" rel="noopener noreferrer">
               <img id="coverImg" alt="视频封面" loading="lazy" referrerpolicy="no-referrer">
@@ -217,17 +408,20 @@ export function renderHomePage({ siteTitle = BRAND } = {}) {
         </article>
 
         <article class="card block">
-          <div class="block-head"><span class="dot"></span>视频标题</div>
+          <div class="block-head"><span class="ord">二</span>视频标题</div>
           <h2 id="videoTitle" class="video-title">—</h2>
-          <p class="meta"><span id="bvTag" class="tag">BV</span><button id="copyBv" class="mini" type="button">复制 BV 号</button></p>
+          <p class="meta">
+            <span id="bvTag" class="tag">BV</span>
+            <button id="copyBv" class="mini" type="button">复制 BV 号</button>
+          </p>
         </article>
 
         <article class="card block">
-          <div class="block-head"><span class="dot"></span>密文</div>
+          <div class="block-head"><span class="ord">三</span>密文</div>
           <pre id="cipherText" class="cipher">—</pre>
           <div class="cipher-actions">
             <button id="copyCipher" class="mini" type="button">复制密文</button>
-            <span id="cipherNote" class="cipher-note"></span>
+            <span id="cipherNote" class="note"></span>
           </div>
         </article>
       </div>
@@ -237,7 +431,7 @@ export function renderHomePage({ siteTitle = BRAND } = {}) {
   <footer>
     <span>© ${new Date().getFullYear()} ${AUTHOR}</span>
     <span class="sep">·</span>
-    <span>以 <a href="${LICENSE_URL}" target="_blank" rel="noopener noreferrer">${LICENSE_NAME}</a> 协议开源（可商用 · 可修改 · 修改版须署名原作者并以相同协议共享）</span>
+    <span><a href="${LICENSE_URL}" target="_blank" rel="noopener noreferrer">${LICENSE_NAME}</a> · 可商用 · 可修改 · 修改版须署名原作者并以相同协议共享</span>
     <span class="sep">·</span>
     <a href="${REPO_URL}" target="_blank" rel="noopener noreferrer">源代码</a>
   </footer>
@@ -248,112 +442,86 @@ export function renderHomePage({ siteTitle = BRAND } = {}) {
 }
 
 const HOME_CSS = `
-.hero { padding: 34px 4px 26px; }
+.hero { padding: 40px 2px 26px; }
 .hero h1 {
-  margin: 0 0 12px;
-  font-size: clamp(28px, 5.4vw, 44px);
-  line-height: 1.22;
-  letter-spacing: -0.01em;
-  font-weight: 800;
+  margin: 0 0 14px;
+  font-family: var(--serif);
+  font-size: clamp(30px, 5.6vw, 46px);
+  line-height: 1.28;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink);
 }
-.hero h1 strong {
-  background: linear-gradient(96deg, var(--mint), var(--violet));
-  -webkit-background-clip: text; background-clip: text; color: transparent;
+.hero h1 .accent {
+  color: var(--seal);
+  border-bottom: 2px solid rgba(176, 71, 60, 0.28);
+  padding-bottom: 2px;
 }
-.hero p { margin: 0; max-width: 620px; color: var(--ink-dim); font-size: 15px; }
+.hero-sub {
+  margin: 0;
+  max-width: 34em;
+  color: var(--ink-soft);
+  font-size: 14.5px;
+}
 
-.search { padding: 18px; }
+.search { padding: 16px; }
 .field {
   display: flex; align-items: center; gap: 10px;
-  background: rgba(8, 13, 24, 0.85);
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  border-radius: 14px;
-  padding: 8px 8px 8px 14px;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
-.field:focus-within {
-  border-color: rgba(110, 242, 200, 0.55);
-  box-shadow: 0 0 0 4px rgba(110, 242, 200, 0.1);
-}
-.field-icon { color: var(--ink-faint); font-size: 17px; }
-#videoInput {
+.field #videoInput {
   flex: 1 1 auto; min-width: 0;
-  background: transparent; border: 0; outline: none;
-  color: var(--ink); font-size: 15px;
-  padding: 11px 2px;
-  font-family: var(--mono);
+  padding: 12px 14px;
+  font-size: 14px;
+  background: rgba(255, 253, 250, 0.58);
 }
-#videoInput::placeholder { color: #4a5a72; font-family: inherit; font-size: 13.5px; }
+.field #videoInput::placeholder { font-size: 13px; }
+.field .submit { flex: 0 0 auto; padding: 12px 26px; }
 
-.submit {
-  position: relative;
-  flex: 0 0 auto;
-  border: 0; cursor: pointer;
-  border-radius: 10px;
-  padding: 12px 24px;
-  font-size: 14.5px; font-weight: 700; letter-spacing: 0.06em;
-  color: #04140f;
-  background: linear-gradient(135deg, var(--mint), #4ade80);
-  box-shadow: 0 8px 24px rgba(110, 242, 200, 0.25);
-  transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-}
-.submit:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 12px 30px rgba(110, 242, 200, 0.34); }
-.submit:active:not(:disabled) { transform: translateY(0); }
-.submit:disabled { cursor: progress; opacity: 0.75; }
 .spinner {
   display: none;
-  width: 14px; height: 14px;
+  width: 13px; height: 13px;
   border-radius: 50%;
-  border: 2px solid rgba(4, 20, 15, 0.28);
-  border-top-color: #04140f;
+  border: 2px solid rgba(253, 246, 243, 0.35);
+  border-top-color: #fdf6f3;
   animation: spin 0.7s linear infinite;
 }
 .submit.loading .spinner { display: inline-block; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.hint { margin: 12px 2px 0; font-size: 12.5px; color: var(--ink-faint); }
+.hint {
+  margin: 13px 2px 0;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
 .hint code {
-  font-family: var(--mono); font-size: 11.5px;
-  background: rgba(148, 163, 184, 0.12);
-  padding: 1px 6px; border-radius: 5px; color: #b9c7dd;
+  font-family: var(--mono); font-size: 12px;
+  background: rgba(255, 253, 250, 0.72);
+  border: 1px solid var(--line-soft);
+  padding: 1px 7px; border-radius: 5px;
+  color: var(--ink);
 }
 
-.error {
-  margin: 14px 0 0;
-  padding: 11px 14px;
-  border-radius: 11px;
-  font-size: 13.5px;
-  color: #fecdd3;
-  background: rgba(244, 63, 94, 0.1);
-  border: 1px solid rgba(244, 63, 94, 0.3);
-}
+.error { margin: 13px 0 0; }
 .error[hidden] { display: none; }
 
-.result { margin-top: 26px; animation: rise 0.42s ease both; }
-@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-.stack { display: flex; flex-direction: column; gap: 16px; }
+.result { margin-top: 26px; animation: rise 0.5s cubic-bezier(.2,.7,.3,1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.stack { display: flex; flex-direction: column; gap: 15px; }
 
-.block { padding: 18px; }
-.block-head {
-  display: flex; align-items: center; gap: 8px;
-  font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase;
-  color: var(--ink-faint); margin-bottom: 14px;
-}
-.dot {
-  width: 6px; height: 6px; border-radius: 50%;
-  background: var(--mint); box-shadow: 0 0 10px var(--mint);
-}
+.block { padding: 17px; }
 
 .cover-frame {
   position: relative;
-  border-radius: 12px;
+  border-radius: 11px;
   overflow: hidden;
-  background: rgba(8, 13, 24, 0.9);
+  background: rgba(96, 78, 82, 0.08);
   aspect-ratio: 16 / 9;
 }
-.cover-frame img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
-.cover-frame a:hover img { transform: scale(1.03); }
+.cover-frame img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform 0.5s cubic-bezier(.2,.7,.3,1);
+}
+.cover-frame a:hover img { transform: scale(1.025); }
 .cover-fallback {
   position: absolute; inset: 0;
   display: grid; place-items: center;
@@ -361,56 +529,42 @@ const HOME_CSS = `
 }
 
 .video-title {
-  margin: 0 0 12px;
-  font-size: clamp(17px, 2.6vw, 21px);
-  line-height: 1.45;
+  margin: 0 0 13px;
+  font-family: var(--serif);
+  font-size: clamp(18px, 2.7vw, 22px);
+  line-height: 1.5;
   font-weight: 700;
+  color: var(--ink);
   word-break: break-word;
 }
 .meta { margin: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .tag {
   font-family: var(--mono); font-size: 12px;
-  padding: 3px 10px; border-radius: 999px;
-  color: var(--mint);
-  background: rgba(110, 242, 200, 0.1);
-  border: 1px solid rgba(110, 242, 200, 0.25);
-  letter-spacing: 0.06em;
+  padding: 3px 11px; border-radius: 999px;
+  color: var(--seal);
+  background: rgba(176, 71, 60, 0.1);
+  border: 1px solid rgba(176, 71, 60, 0.26);
+  letter-spacing: 0.05em;
 }
-
-.mini {
-  border: 1px solid rgba(148, 163, 184, 0.24);
-  background: rgba(255, 255, 255, 0.03);
-  color: var(--ink-dim);
-  border-radius: 8px;
-  padding: 5px 12px;
-  font-size: 12px;
-  cursor: pointer;
-  transition: 0.18s ease;
-  font-family: inherit;
-}
-.mini:hover { color: var(--mint); border-color: rgba(110, 242, 200, 0.4); }
-.mini.copied { color: var(--mint); border-color: rgba(110, 242, 200, 0.6); background: rgba(110, 242, 200, 0.1); }
 
 .cipher {
   margin: 0;
-  padding: 14px;
-  border-radius: 11px;
-  background: rgba(8, 13, 24, 0.85);
-  border: 1px solid rgba(148, 163, 184, 0.16);
+  padding: 13px 14px;
+  border-radius: 10px;
+  background: rgba(255, 253, 250, 0.62);
+  border: 1px solid var(--line-soft);
   font-family: var(--mono);
   font-size: 12.5px;
-  line-height: 1.75;
-  color: #a5f3dc;
+  line-height: 1.8;
+  color: #5f565c;
   white-space: pre-wrap;
   word-break: break-all;
-  max-height: 320px;
+  max-height: 300px;
   overflow: auto;
 }
-.cipher.empty { color: var(--ink-faint); font-family: inherit; font-size: 13.5px; }
+.cipher.empty { color: var(--ink-faint); font-family: var(--sans); font-size: 13.5px; }
 .cipher-actions { display: flex; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
-.cipher-note { font-size: 12px; color: var(--ink-faint); }
 `;
-
 const HOME_JS = `
 (function () {
   var form = document.getElementById('lookupForm');
@@ -513,7 +667,7 @@ const HOME_JS = `
       var response = await fetch('/api/video', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ input: value })
+      body: JSON.stringify({ input: value })
       });
       var payload = await response.json().catch(function () { return {}; });
       if (!response.ok || !payload.ok) {
@@ -530,6 +684,7 @@ const HOME_JS = `
 
   form.addEventListener('submit', submit);
   input.addEventListener('input', clearError);
+  input.focus();
 })();
 `;
 

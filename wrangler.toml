@@ -14,8 +14,7 @@ main = "src/index.js"
 compatibility_date = "2025-09-01"
 workers_dev = true
 
-# 静态资源交给 Worker 自己渲染，不需要 assets 绑定。
-
+# 静态资源（背景图）由 assets 提供，Worker 会把 /bg-*.jpg 转交给它。
 [[kv_namespaces]]
 binding = "BVV_KV"
 id = "PUT_YOUR_KV_NAMESPACE_ID_HERE"
@@ -23,3 +22,7 @@ preview_id = "PUT_YOUR_PREVIEW_KV_NAMESPACE_ID_HERE"
 
 [observability]
 enabled = true
+
+[assets]
+directory = "public"
+binding = "ASSETS"

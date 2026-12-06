@@ -17,7 +17,7 @@
     "tail": "wrangler tail",
     "kv:create": "wrangler kv namespace create BVV_KV",
     "kv:preview": "wrangler kv namespace create BVV_KV --preview",
-    "check": "node --check src/index.js && node --check src/lib/bilibili.js && node --check src/lib/crypto.js && node --check src/lib/auth.js && node --check src/lib/http.js",
+    "check": "node --check src/index.js && node --check src/lib/bilibili.js && node --check src/lib/crypto.js && node --check src/lib/auth.js && node --check src/lib/http.js && node --check src/templates/home.js && node --check src/templates/admin.js",
     "test": "node test/check.mjs"
   },
   "devDependencies": {
@@ -25,5 +25,8 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "dependencies": {
+    "sharp": "^0.35.6"
   }
 }
