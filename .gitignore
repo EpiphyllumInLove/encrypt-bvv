@@ -1,0 +1,17 @@
+# 忽略本地开发与构建产物
+node_modules/
+.npm-cache/
+.wrangler/
+.dev.vars
+dist/
+
+# 编辑器 / 系统
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+
+# 本地截图与浏览器调试产物
+shots/
+.edge-profile*/

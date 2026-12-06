@@ -1,0 +1,25 @@
+# 妖精 BVV · Cloudflare Worker 配置
+# 作者：花林妖精  |  协议：CC BY-SA 4.0
+#
+# 部署前请先创建 KV 命名空间，并把返回的 id 填到下面的 id 处：
+#   npx wrangler kv namespace create BVV_KV
+#   npx wrangler kv namespace create BVV_KV --preview
+#
+# 管理密码等敏感信息请用 secret 设置，不要写进本文件：
+#   npx wrangler secret put KV_ADMIN_PASSWORD
+#   npx wrangler secret put ENCRYPTION_SECRET
+
+name = "fairy-bvv"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+# 静态资源交给 Worker 自己渲染，不需要 assets 绑定。
+
+[[kv_namespaces]]
+binding = "BVV_KV"
+id = "PUT_YOUR_KV_NAMESPACE_ID_HERE"
+preview_id = "PUT_YOUR_PREVIEW_KV_NAMESPACE_ID_HERE"
+
+[observability]
+enabled = true
