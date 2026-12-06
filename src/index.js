@@ -1,5 +1,5 @@
 /**
- * 妖精 BVV · Cloudflare Worker 入口
+ * encrypt-bvv · Cloudflare Worker 入口
  * 作者：花林妖精
  * 协议：CC BY-SA 4.0
  *
@@ -46,7 +46,7 @@ export default {
     try {
       return await route(request, env, ctx);
     } catch (error) {
-      console.error('[妖精BVV] 未捕获异常:', error && error.stack ? error.stack : error);
+      console.error('[encrypt-bvv] 未捕获异常:', error && error.stack ? error.stack : error);
       if (new URL(request.url).pathname.startsWith('/api/')) {
         return fail('服务器内部错误，请稍后再试。', 500);
       }
@@ -96,7 +96,7 @@ async function route(request, env, ctx) {
 
   if (path === '/api/health') {
     return ok({
-      service: 'fairy-bvv',
+      service: 'encrypt-bvv',
       kv: Boolean(env[KV_BINDING]),
       adminConfigured: await isConfigured(env),
       secretConfigured: Boolean(env.ENCRYPTION_SECRET),
@@ -199,7 +199,7 @@ async function handleVideo(request, env) {
     try {
       cipher = (await kv.get(info.bvid)) ?? '';
     } catch (error) {
-      console.error('[妖精BVV] KV 读取失败:', error);
+      console.error('[encrypt-bvv] KV 读取失败:', error);
     }
   }
 

@@ -23,7 +23,7 @@
 # 注意：Worker 名称 name 必须与控制台里的项目名一致，否则 Workers Builds
 #       会因「名称不匹配」而构建失败。
 
-name = "fairy-bvv"
+name = "encrypt-bvv"
 main = "src/index.js"
 compatibility_date = "2025-09-01"
 workers_dev = true

@@ -1,5 +1,5 @@
 /**
- * 妖精 BVV · 密文模块
+ * encrypt-bvv · 密文模块
  * 作者：花林妖精
  * 协议：CC BY-SA 4.0
  *
@@ -12,6 +12,11 @@ import { base64UrlDecode, base64UrlEncode } from './http.js';
 
 const PREFIX = 'BVV1';
 const IV_BYTES = 12;
+/**
+ * ⚠️ 密钥派生盐值，属于「密文格式」的一部分，**永远不要修改**。
+ * 一旦改动，所有已加密的旧密文都将无法解密。
+ * 品牌改名不影响这里，它只是格式常量，不是展示文案。
+ */
 const INFO = '妖精BVV:v1:';
 
 const encoder = new TextEncoder();

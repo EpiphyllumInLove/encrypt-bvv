@@ -1,5 +1,5 @@
 /**
- * 妖精 BVV · /kvset 管理页面模板
+ * encrypt-bvv · /kvset 管理页面模板
  * 作者：花林妖精
  * 协议：CC BY-SA 4.0
  */
@@ -419,7 +419,7 @@ const ADMIN_JS = `
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
       a.href = url;
-      a.download = 'fairy-bvv-kv-' + new Date().toISOString().slice(0, 10) + '.json';
+      a.download = 'encrypt-bvv-kv-' + new Date().toISOString().slice(0, 10) + '.json';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);

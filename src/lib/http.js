@@ -1,5 +1,5 @@
 /**
- * 妖精 BVV · HTTP 工具
+ * encrypt-bvv · HTTP 工具
  * 作者：花林妖精
  * 协议：CC BY-SA 4.0
  */

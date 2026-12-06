@@ -1,5 +1,5 @@
 /**
- * 妖精 BVV · Bilibili 视频信息解析
+ * encrypt-bvv · Bilibili 视频信息解析
  * 作者：花林妖精
  * 协议：CC BY-SA 4.0
  */

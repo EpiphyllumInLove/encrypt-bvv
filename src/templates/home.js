@@ -1,10 +1,12 @@
 /**
- * 妖精 BVV · 主页面模板
+ * encrypt-bvv · 主页面模板
  * 作者：花林妖精
  * 协议：CC BY-SA 4.0
  */
 
 export const BRAND = '妖精 BVV';
+export const BRAND_LATIN = 'yousei bvv';
+export const SLUG = 'encrypt-bvv';
 export const AUTHOR = '花林妖精';
 export const LICENSE_NAME = 'CC BY-SA 4.0';
 export const LICENSE_URL = 'https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans';
@@ -339,10 +341,12 @@ export function renderHomePage({ siteTitle = BRAND } = {}) {
 <title>${escapeAttr(siteTitle)} · 用 BV 号取回密文</title>
 <meta name="description" content="输入 Bilibili 视频链接、b23.tv 短链、BV 号或 AV 号，以 BV 号为键从 KV 取回对应密文，并显示视频封面与标题。">
 <meta name="author" content="${AUTHOR}">
+<meta name="application-name" content="${BRAND_LATIN}">
 <meta name="theme-color" content="#e9ecf1">
 <meta property="og:title" content="${escapeAttr(siteTitle)}">
 <meta property="og:description" content="用 BV 号取回 KV 中的密文，并附带视频封面与标题。">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="${BRAND_LATIN}">
 <link rel="icon" href="${FAVICON}">
 <link rel="preload" as="image" href="/bg-1920.jpg">
 <style>${BASE_CSS}${FORM_CSS}${HOME_CSS}</style>
@@ -354,8 +358,7 @@ export function renderHomePage({ siteTitle = BRAND } = {}) {
       <div class="brand-mark" aria-hidden="true">妖</div>
       <div class="brand-text">
         <span class="brand-name">妖精 BVV</span>
-      </div>
-    </div>
+      </div>    </div>
     <a class="toplink" href="/kvset">管理入口</a>
   </header>
 
@@ -425,7 +428,7 @@ export function renderHomePage({ siteTitle = BRAND } = {}) {
     <span class="sep">·</span>
     <span><a href="${LICENSE_URL}" target="_blank" rel="noopener noreferrer">${LICENSE_NAME}</a> · 可商用 · 可修改 · 修改版须署名原作者并以相同协议共享</span>
     <span class="sep">·</span>
-    <a href="${REPO_URL}" target="_blank" rel="noopener noreferrer">源代码</a>
+    <a href="${REPO_URL}" target="_blank" rel="noopener noreferrer">${SLUG}</a>
   </footer>
 </div>
 <script>${HOME_JS}</script>

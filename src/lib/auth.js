@@ -1,5 +1,5 @@
 /**
- * 妖精 BVV · /kvset 登录态
+ * encrypt-bvv · /kvset 登录态
  * 作者：花林妖精
  * 协议：CC BY-SA 4.0
  *
@@ -26,6 +26,7 @@ export async function isConfigured(env) {
 async function sign(password, payload) {
   const key = await crypto.subtle.importKey(
     'raw',
+    // 会话签名盐值，改动会导致所有已签发的登录 Cookie 立即失效。品牌改名不涉及这里。
     encoder.encode('妖精BVV:session:v1:' + password),
     { name: 'HMAC', hash: 'SHA-256' },
     false,

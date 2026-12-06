@@ -1,8 +1,8 @@
 # 妖精 BVV
 
-> 用 BV 号作为键，从 KV 里取出对应的密文，同时附带视频封面与标题。
+> yousei bvv · 用 BV 号作为键，从 KV 里取出对应的密文，同时附带视频封面与标题。
 >
-> 作者：**花林妖精** · 协议：**CC BY-SA 4.0**
+> 作者：**花林妖精** · 协议：**CC BY-SA 4.0** · 仓库：`encrypt-bvv`
 
 一个部署在 Cloudflare Workers 上的单页小站：粘贴 Bilibili 视频链接、`b23.tv` 短链，
 或者直接输入 BV 号 / AV 号，即可取回该视频的**封面**、**标题**与存储在 KV 命名空间里的**密文**。
@@ -63,7 +63,7 @@ encrypt-bvv/
 | 更新方式 | 每次手动 `npm run deploy` | **推送到 GitHub 自动部署** |
 | 适合 | 已经装了开发环境、想快速上线 | 不想碰命令行、想持续自动更新 |
 
-两种方式的 Worker 名称与 KV 绑定名必须一致：Worker 叫 `fairy-bvv`，KV 绑定叫 `BVV_KV`。
+两种方式的 Worker 名称与 KV 绑定名必须一致：Worker 叫 `encrypt-bvv`，KV 绑定叫 `BVV_KV`。
 
 ---
 
@@ -122,7 +122,7 @@ npm run deploy
 
 #### 5. 自定义域名（可选）
 
-在 Cloudflare 控制台 → Workers & Pages → `fairy-bvv` → Settings → Domains & Routes 中添加自定义域名，
+在 Cloudflare 控制台 → Workers & Pages → `encrypt-bvv` → Settings → Domains & Routes 中添加自定义域名，
 或直接在 `wrangler.toml` 里加：
 
 ```toml
@@ -170,14 +170,14 @@ binding = "BVV_KV"
 
    | 配置项 | 填写内容 |
    | --- | --- |
-   | **Project name** | `fairy-bvv`（**必须**与 `wrangler.toml` 里的 `name` 完全一致，否则构建会失败） |
+   | **Project name** | `encrypt-bvv`（**必须**与 `wrangler.toml` 里的 `name` 完全一致，否则构建会失败） |
    | **Production branch** | `main` |
    | **Build command** | 留空（本项目是纯 Worker，无需构建） |
    | **Deploy command** | `npx wrangler deploy`（默认值，不用改） |
    | **Root directory** | 留空（仓库根目录就是项目根目录） |
 
 4. 点击 **Save and Deploy**，等待首次部署完成。
-5. 部署成功后，页面会给出形如 `https://fairy-bvv.<你的子域>.workers.dev` 的地址，这就是你的站点。
+5. 部署成功后，页面会给出形如 `https://encrypt-bvv.<你的子域>.workers.dev` 的地址，这就是你的站点。
 
 > 首次部署时 Cloudflare 会自动创建 KV 命名空间。部署完成后，`wrangler.toml` 里会自动多出一行 `id`，
 > 把它提交回仓库即可，后续部署会复用同一个命名空间。
@@ -189,7 +189,7 @@ binding = "BVV_KV"
 
 这是网页端最容易卡住的一步——密钥**不在**构建配置里，而在 Worker 的运行时设置里。
 
-1. 进入 **Workers & Pages** → 点击 `fairy-bvv`。
+1. 进入 **Workers & Pages** → 点击 `encrypt-bvv`。
 2. 打开 **Settings** → **Variables and Secrets**（旧界面叫 **Variables**）。
 3. 点击 **Add**，添加以下两条，类型都选 **Secret**（密文）而不是 Text：
 
@@ -223,7 +223,7 @@ binding = "BVV_KV"
 
 #### 步骤 5：绑定自定义域名（可选）
 
-1. 进入 `fairy-bvv` → **Settings** → **Domains & Routes**。
+1. 进入 `encrypt-bvv` → **Settings** → **Domains & Routes**。
 2. 点击 **Add** → **Custom domain**。
 3. 输入你要用的域名（如 `bvv.example.com`），该域名需已托管在同一个 Cloudflare 账户下。
 4. 确认后 Cloudflare 会自动创建 DNS 记录并签发证书，通常一两分钟生效。
@@ -234,7 +234,7 @@ binding = "BVV_KV"
 
 - **推送到 `main`** → 自动构建并部署（生产）。
 - **推送到其他分支** → 自动生成一个 Preview 部署，不影响线上。
-- 每次构建的日志在 `fairy-bvv` → **Deployments** → **View build history** 里查看，保留 90 天。
+- 每次构建的日志在 `encrypt-bvv` → **Deployments** → **View build history** 里查看，保留 90 天。
 
 需要注意的两点：
 
@@ -245,7 +245,7 @@ binding = "BVV_KV"
 
 | 现象 | 原因与处理 |
 | --- | --- |
-| 构建失败，提示 Worker 名称不匹配 | 控制台项目名与 `wrangler.toml` 的 `name` 不一致，改成一致（`fairy-bvv`） |
+| 构建失败，提示 Worker 名称不匹配 | 控制台项目名与 `wrangler.toml` 的 `name` 不一致，改成一致（`encrypt-bvv`） |
 | 部署成功但 `/kvset` 提示「尚未初始化」 | `KV_ADMIN_PASSWORD` 没设置，或加到了 Build variables 而不是运行时 Variables and Secrets |
 | 首页 500 / 背景图 404 | `[assets]` 的 `directory = "public"` 必须存在，确认 `public/` 已一并推送 |
 | `/api/health` 里 `kv: false` | `wrangler.toml` 里的 `binding` 被改动或删掉了，确认是 `binding = "BVV_KV"`；若是旧配置残留的占位符 `id`，删掉那行重新部署即可 |
