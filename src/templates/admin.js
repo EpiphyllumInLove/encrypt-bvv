@@ -119,7 +119,7 @@ export function renderConsolePage() {
       </form>
       <details class="encrypt-box">
         <summary>加密工具（可选）</summary>
-        <p>输入明文，使用 KV 中的 <code>ENCRYPTION_SECRET</code> 生成与 BV 号绑定的密文，结果会填回上方「密文」框。</p>
+        <p>输入明文，使用 Worker 环境变量 <code>ENCRYPTION_SECRET</code> 生成与 BV 号绑定的密文，结果会填回上方「密文」框。</p>
         <textarea id="plainInput" rows="3" spellcheck="false" placeholder="要加密的明文内容…"></textarea>
       </details>
     </section>

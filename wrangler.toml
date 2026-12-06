@@ -1,20 +1,35 @@
 # 妖精 BVV · Cloudflare Worker 配置
 # 作者：花林妖精  |  协议：CC BY-SA 4.0
 #
-# 部署前请先创建 KV 命名空间，并把返回的 id 填到下面的 id 处：
-#   npx wrangler kv namespace create BVV_KV
-#   npx wrangler kv namespace create BVV_KV --preview
+# 本文件是「部署配置的唯一来源」：无论是命令行部署，还是在 Cloudflare
+# 控制台用 Git 仓库部署（Workers Builds），都以这里的配置为准。
 #
-# 管理密码等敏感信息请用 secret 设置，不要写进本文件：
-#   npx wrangler secret put KV_ADMIN_PASSWORD
-#   npx wrangler secret put ENCRYPTION_SECRET
+# ── 必改项 ────────────────────────────────────────────────────────────
+# KV 命名空间 ID 必须填真实值，否则部署后 /api/health 里 kv 会是 false。
+#
+# 命令行方式：
+#   npx wrangler kv namespace create BVV_KV            # 拿 id
+#   npx wrangler kv namespace create BVV_KV --preview  # 拿 preview_id
+#
+# 网页端方式：
+#   控制台 Storage & Databases → KV → 创建命名空间 → 复制 Namespace ID
+#   然后粘贴到下面 id 处，提交并推送到 GitHub 即可触发部署。
+#
+# ── 密钥（不要写进本文件）─────────────────────────────────────────────
+# 命令行：  npx wrangler secret put KV_ADMIN_PASSWORD
+#           npx wrangler secret put ENCRYPTION_SECRET
+# 网页端：  Worker → Settings → Variables and Secrets（类型选 Secret）
+#
+# 注意：Worker 名称 name 必须与控制台里的项目名一致，否则 Workers Builds
+#       会因「名称不匹配」而构建失败。
 
 name = "fairy-bvv"
 main = "src/index.js"
 compatibility_date = "2025-09-01"
 workers_dev = true
 
-# 静态资源（背景图）由 assets 提供，Worker 会把 /bg-*.jpg 转交给它。
+# 静态资源（背景图 public/bg-*.jpg）由 assets 提供，
+# Worker 会把 /bg-*.jpg 之类的请求转交给它。
 [[kv_namespaces]]
 binding = "BVV_KV"
 id = "PUT_YOUR_KV_NAMESPACE_ID_HERE"

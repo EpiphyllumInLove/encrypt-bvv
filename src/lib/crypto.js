@@ -3,7 +3,7 @@
  * 作者：花林妖精
  * 协议：CC BY-SA 4.0
  *
- * 以 KV 命名空间中保存的 ENCRYPTION_SECRET 为种子，使用 AES-256-GCM
+ * 以 Worker 环境变量 ENCRYPTION_SECRET 为种子，使用 AES-256-GCM
  * 为每个 BV 号派生独立密钥：密钥 = HMAC-SHA256(secret, "妖精BVV:v1:" + bvid)。
  * 因此同一条密钥只对一个 BV 号有效，换一个 BV 号即无法解开。
  */

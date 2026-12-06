@@ -68,14 +68,29 @@ encrypt-bvv/
 
 ## 部署到 Cloudflare
 
-### 0. 准备
+有两种部署方式，二选一即可：
+
+| | 方式一：命令行 | 方式二：网页端 |
+| --- | --- | --- |
+| 需要本地环境 | 需要 Node.js + 终端 | **不需要**，有浏览器就行 |
+| 配置 KV / 密钥 | `wrangler` 命令 | Cloudflare 控制台点选 |
+| 更新方式 | 每次手动 `npm run deploy` | **推送到 GitHub 自动部署** |
+| 适合 | 已经装了开发环境、想快速上线 | 不想碰命令行、想持续自动更新 |
+
+两种方式的 Worker 名称与 KV 绑定名必须一致：Worker 叫 `fairy-bvv`，KV 绑定叫 `BVV_KV`。
+
+---
+
+### 方式一：命令行（wrangler）
+
+#### 1. 准备
 
 ```bash
 npm install
 npx wrangler login          # 或在 CI 中使用 CLOUDFLARE_API_TOKEN
 ```
 
-### 1. 创建并绑定 KV 命名空间
+#### 2. 创建并绑定 KV 命名空间
 
 ```bash
 npx wrangler kv namespace create BVV_KV
@@ -93,7 +108,7 @@ preview_id = "刚刚拿到的 preview id"
 
 > 绑定名必须是 `BVV_KV`，代码通过 `env.BVV_KV` 读写。
 
-### 2. 设置环境变量（密钥）
+#### 3. 设置环境变量（密钥）
 
 ```bash
 npx wrangler secret put KV_ADMIN_PASSWORD     # /kvset 的登录密码
@@ -109,7 +124,7 @@ npx wrangler secret put ENCRYPTION_SECRET     # 生成密文用的密钥，≥16
 node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 ```
 
-### 3. 部署
+#### 4. 部署
 
 ```bash
 npm run deploy
@@ -118,7 +133,7 @@ npm run deploy
 
 部署完成后访问 `https://<你的域名>/`，管理页在 `https://<你的域名>/kvset`。
 
-### 4. 自定义域名（可选）
+#### 5. 自定义域名（可选）
 
 在 Cloudflare 控制台 → Workers & Pages → `fairy-bvv` → Settings → Domains & Routes 中添加自定义域名，
 或直接在 `wrangler.toml` 里加：
@@ -128,6 +143,137 @@ routes = [
   { pattern = "bvv.example.com", custom_domain = true }
 ]
 ```
+
+---
+
+### 方式二：网页端（Cloudflare 控制台，无需命令行）
+
+全程在浏览器里完成：创建 KV → 创建 Worker → 绑定 KV 与密钥 → 绑定域名。
+之后每次 `git push`，Cloudflare 会拉取仓库并自动重新部署。
+
+> 项目已提交到 GitHub，`wrangler.toml` 里 `main`、`[assets]`、`[[kv_namespaces]]` 都写好了，
+> 网页端部署时 Cloudflare 会直接读这份配置，不需要你再改代码。
+
+#### 步骤 1：创建 KV 命名空间
+
+1. 登录 [Cloudflare 控制台](https://dash.cloudflare.com/)。
+2. 左侧菜单进入 **Storage & Databases** → **KV**（旧界面在 **Workers & Pages** → **KV**）。
+3. 点击 **Create instance** / **Create a namespace**。
+4. 名称填 `BVV_KV`，点击创建。
+5. 创建后在列表里点击该命名空间，复制它的 **Namespace ID**（一串 32 位十六进制字符）。
+
+> ⚠️ 名称建议就叫 `BVV_KV`，方便对照；真正决定绑定关系的是下面的「绑定名」，两者保持同名最不容易出错。
+
+#### 步骤 2：把 KV 绑定写进配置
+
+因为 `wrangler.toml` 是「部署配置的唯一来源」，网页端部署时会以它为准。把步骤 1 复制的 ID 填进去：
+
+```toml
+[[kv_namespaces]]
+binding = "BVV_KV"
+id = "步骤 1 复制的 Namespace ID"
+preview_id = "可留空或填另一个命名空间的 ID"
+```
+
+提交并推送到 GitHub：
+
+```bash
+git add wrangler.toml
+git commit -m "填入 KV 命名空间 ID"
+git push
+```
+
+> **为什么不能只在网页后台点「Add binding」？**
+> 后台手动加的绑定，会在下一次由 `wrangler deploy` 触发的部署时被 `wrangler.toml` 覆盖掉。
+> 项目和 Git 仓库绑定后，配置文件才是唯一可信来源，所以 KV ID 必须写进 `wrangler.toml`。
+> 只有当你**完全不使用 Git 集成**、纯手工在网页上创建 Worker 时，才适合在后台直接加绑定。
+
+#### 步骤 3：创建 Worker 并连接 Git 仓库
+
+1. 左侧菜单进入 **Workers & Pages**。
+2. 点击 **Create application** → 选择 **GitHub**（或 GitLab）。
+3. 按提示授权 Cloudflare 访问你的 GitHub 账号，然后从列表里选择仓库 `EpiphyllumInLove/encrypt-bvv`。
+4. 进入配置页，填写：
+
+   | 配置项 | 填写内容 |
+   | --- | --- |
+   | **Project name** | `fairy-bvv`（**必须**与 `wrangler.toml` 里的 `name` 完全一致，否则构建会失败） |
+   | **Production branch** | `main` |
+   | **Build command** | 留空（本项目是纯 Worker，无需构建） |
+   | **Deploy command** | `npx wrangler deploy`（默认值，不用改） |
+   | **Root directory** | 留空（仓库根目录就是项目根目录） |
+
+5. 点击 **Save and Deploy**，等待首次部署完成。
+6. 部署成功后，页面会给出形如 `https://fairy-bvv.<你的子域>.workers.dev` 的地址，这就是你的站点。
+
+> 本项目字体、样式、脚本都内联在 Worker 返回的 HTML 里，静态资源只有 `public/` 下的几张背景图，
+> 已通过 `wrangler.toml` 的 `[assets]` 打包，**不需要**额外的构建步骤或 CDN。
+
+#### 步骤 4：设置两个环境变量（密钥）
+
+这是网页端最容易卡住的一步——密钥**不在**构建配置里，而在 Worker 的运行时设置里。
+
+1. 进入 **Workers & Pages** → 点击 `fairy-bvv`。
+2. 打开 **Settings** → **Variables and Secrets**（旧界面叫 **Variables**）。
+3. 点击 **Add**，添加以下两条，类型都选 **Secret**（密文）而不是 Text：
+
+   | 变量名 | 值 |
+   | --- | --- |
+   | `KV_ADMIN_PASSWORD` | 你自己设定的 `/kvset` 登录密码（建议 16 位以上） |
+   | `ENCRYPTION_SECRET` | 至少 16 个字符的随机串，可用下面的命令生成 |
+
+   ```bash
+   # 任意能运行 Node 的环境，或直接在线生成一串 32 位随机字符
+   node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+   ```
+
+4. 点击 **Save** / **Deploy** 使其生效。
+
+> ⚠️ 这里的 **Variables and Secrets** 是 **Worker 运行时**变量，跑在 Worker 代码里（`env.KV_ADMIN_PASSWORD`）。
+> 它和 **Settings → Build → Build variables and secrets**（构建期变量，只在 CI 构建时有效）**不是同一回事**，
+> 千万不要加到后者，否则代码读不到。
+
+#### 步骤 5：验证部署
+
+依次访问以下几个地址确认一切正常：
+
+| 地址 | 预期结果 |
+| --- | --- |
+| `/` | 首页正常显示背景插画与输入框 |
+| `/api/health` | 返回 JSON，且 `kv: true`、`adminConfigured: true`、`secretConfigured: true` |
+| `/kvset` | 显示登录页（而不是「管理入口尚未初始化」） |
+
+`/api/health` 是最快的自检手段，三项全是 `true` 就说明 KV 绑定和两个密钥都配好了。
+
+#### 步骤 6：绑定自定义域名（可选）
+
+1. 进入 `fairy-bvv` → **Settings** → **Domains & Routes**。
+2. 点击 **Add** → **Custom domain**。
+3. 输入你要用的域名（如 `bvv.example.com`），该域名需已托管在同一个 Cloudflare 账户下。
+4. 确认后 Cloudflare 会自动创建 DNS 记录并签发证书，通常一两分钟生效。
+
+#### 关于自动部署
+
+完成步骤 3 后，仓库就与 Worker 绑定好了：
+
+- **推送到 `main`** → 自动构建并部署（生产）。
+- **推送到其他分支** → 自动生成一个 Preview 部署，不影响线上。
+- 每次构建的日志在 `fairy-bvv` → **Deployments** → **View build history** 里查看，保留 90 天。
+
+需要注意的两点：
+
+- Workers Builds 会使用 `package.json` 里声明的 wrangler 版本，所以不要把 `wrangler` 从 `devDependencies` 里删掉。
+- 如果以后改了 Worker 名称，必须同步改 `wrangler.toml` 的 `name` 和控制台里的项目名，两边不一致会直接构建失败。
+
+#### 网页端常见报错
+
+| 现象 | 原因与处理 |
+| --- | --- |
+| 构建失败，提示 Worker 名称不匹配 | 控制台项目名与 `wrangler.toml` 的 `name` 不一致，改成一致（`fairy-bvv`） |
+| 部署成功但 `/kvset` 提示「尚未初始化」 | `KV_ADMIN_PASSWORD` 没设置，或加到了 Build variables 而不是运行时 Variables and Secrets |
+| 首页 500 / 背景图 404 | `[assets]` 的 `directory = "public"` 必须存在，确认 `public/` 已一并推送 |
+| `/api/health` 里 `kv: false` | `wrangler.toml` 里的 `id` 还是占位符，或填错了命名空间 ID |
+| 页面能打开但查视频报错 | B 站接口对部分机房 IP 有风控，见下方「常见问题」 |
 
 ---
 
@@ -255,7 +401,17 @@ B 站对部分地区/机房 IP 有风控。视频查询走的是 Worker 出口 I
 Worker 已附带浏览器 UA 与 Referer，正常情况下无需 Cookie。
 
 **Q：`/kvset` 打开是「管理入口尚未初始化」？**
-说明 `KV_ADMIN_PASSWORD` 没设置。执行 `npx wrangler secret put KV_ADMIN_PASSWORD` 后再访问。
+说明 `KV_ADMIN_PASSWORD` 没设置。命令行方式执行 `npx wrangler secret put KV_ADMIN_PASSWORD`；
+网页端在 Worker → **Settings** → **Variables and Secrets** 里添加，类型选 **Secret** 后再访问。
+
+**Q：怎么快速确认 KV 和密钥都配好了？**
+访问 `/api/health`，看返回的 JSON：
+
+```json
+{ "ok": true, "kv": true, "adminConfigured": true, "secretConfigured": true }
+```
+
+三项全是 `true` 即可；`kv: false` 说明 `wrangler.toml` 的 KV id 没填对。
 
 **Q：密文框提示「该视频尚未在 KV 中设置密文」？**
 该 BV 号在 KV 里没有对应值，去 `/kvset` 添加即可。
@@ -264,7 +420,8 @@ Worker 已附带浏览器 UA 与 Referer，正常情况下无需 Cookie。
 可以。会先通过 B 站接口换算成 BV 号，再以 BV 号作为键读写 KV。
 
 **Q：忘记管理密码？**
-重新执行 `npx wrangler secret put KV_ADMIN_PASSWORD` 覆盖即可，旧会话会自动失效。
+重新设置一次即可，旧会话会自动失效：命令行执行 `npx wrangler secret put KV_ADMIN_PASSWORD` 覆盖；
+网页端在 **Settings** → **Variables and Secrets** 里编辑 `KV_ADMIN_PASSWORD` 的值。
 
 ---
 
