@@ -291,7 +291,7 @@ https://b23.tv/BV1GJ411x7h7
 管理页的加密工具会调用 Worker 端的 AES-256-GCM：
 
 ```
-key  = HMAC-SHA256(ENCRYPTION_SECRET, "妖精BVV:v1:" + BV号)
+key  = HMAC-SHA256(ENCRYPTION_SECRET, "encrypt-bvv:v1:" + BV号)
 iv   = 12 字节随机数
 密文 = "BVV1." + base64url(iv ‖ AES-GCM(key, 明文))
 ```

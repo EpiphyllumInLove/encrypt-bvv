@@ -1,5 +1,5 @@
 /**
- * 妖精 BVV · 本地预览服务器（无需 wrangler）
+ * encrypt-bvv · 本地预览服务器（无需 wrangler）
  * 作者：花林妖精       协议：CC BY-SA 4.0
  *
  * 用内存 KV 模拟 Cloudflare KV，并从 public/ 提供背景图等静态资源，
@@ -99,6 +99,6 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`妖精 BVV 本地预览： http://127.0.0.1:${PORT}`);
+  console.log(`encrypt-bvv 本地预览： http://127.0.0.1:${PORT}`);
   console.log(`管理密码（本地默认）： ${env.KV_ADMIN_PASSWORD}`);
 });

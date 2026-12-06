@@ -4,7 +4,7 @@
  * 协议：CC BY-SA 4.0
  *
  * 以 Worker 环境变量 ENCRYPTION_SECRET 为种子，使用 AES-256-GCM
- * 为每个 BV 号派生独立密钥：密钥 = HMAC-SHA256(secret, "妖精BVV:v1:" + bvid)。
+ * 为每个 BV 号派生独立密钥：密钥 = HMAC-SHA256(secret, "encrypt-bvv:v1:" + bvid)。
  * 因此同一条密钥只对一个 BV 号有效，换一个 BV 号即无法解开。
  */
 
@@ -13,11 +13,10 @@ import { base64UrlDecode, base64UrlEncode } from './http.js';
 const PREFIX = 'BVV1';
 const IV_BYTES = 12;
 /**
- * ⚠️ 密钥派生盐值，属于「密文格式」的一部分，**永远不要修改**。
- * 一旦改动，所有已加密的旧密文都将无法解密。
- * 品牌改名不影响这里，它只是格式常量，不是展示文案。
+ * 密钥派生盐值，属于「密文格式」的一部分。
+ * ⚠️ 一旦有真实数据入库就不要再改动：改盐会使所有已存密文无法解密。
  */
-const INFO = '妖精BVV:v1:';
+const INFO = 'encrypt-bvv:v1:';
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
