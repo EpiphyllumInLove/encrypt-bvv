@@ -340,12 +340,12 @@ export function renderHomePage({ siteTitle = BRAND } = {}) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${escapeAttr(siteTitle)} · 输入 BV 号获取视频密文</title>
-<meta name="description" content="输入 Bilibili 视频链接、b23.tv 短链、BV 号或 AV 号，即可获取视频封面、标题与对应密文。">
+<title>${escapeAttr(siteTitle)} · 用 BV 号取回密文</title>
+<meta name="description" content="输入 Bilibili 视频链接、b23.tv 短链、BV 号或 AV 号，以 BV 号为键从 KV 取回对应密文，并显示视频封面与标题。">
 <meta name="author" content="${AUTHOR}">
 <meta name="theme-color" content="#e9ecf1">
 <meta property="og:title" content="${escapeAttr(siteTitle)}">
-<meta property="og:description" content="输入 BV 号，获取视频封面、标题与密文。">
+<meta property="og:description" content="用 BV 号取回 KV 中的密文，并附带视频封面与标题。">
 <meta property="og:type" content="website">
 <link rel="icon" href="${FAVICON}">
 <link rel="preload" as="image" href="/bg-1920.jpg">
@@ -366,8 +366,8 @@ export function renderHomePage({ siteTitle = BRAND } = {}) {
 
   <main>
     <section class="hero">
-      <h1>把一段视频<br>封进<span class="accent">密文</span>里</h1>
-      <p class="hero-sub">粘贴 Bilibili 视频链接、b23.tv 短链，或直接输入 BV / AV 号 —— 前缀大小写随意。取回封面、标题与密文。</p>
+      <h1>用 BV 号<br>取回<span class="accent">密文</span></h1>
+      <p class="hero-sub">粘贴 Bilibili 视频链接、b23.tv 短链，或直接输入 BV / AV 号 —— 前缀大小写随意。站点会用 BV 号作为键，从 KV 里取出对应的密文，并附带视频封面与标题。</p>
     </section>
 
     <section class="card search" aria-label="视频查询">
