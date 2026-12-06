@@ -103,23 +103,24 @@ npm install
 npx wrangler login          # 或在 CI 中使用 CLOUDFLARE_API_TOKEN
 ```
 
-#### 2. 创建并绑定 KV 命名空间
+#### 2. 绑定 KV（只需确认变量名）
 
-```bash
-npx wrangler kv namespace create BVV_KV
-npx wrangler kv namespace create BVV_KV --preview   # 本地调试用
-```
-
-把命令输出的 `id` 与 `preview_id` 填入 `wrangler.toml`：
+`wrangler.toml` 里已经写好了绑定，**只有变量名、没有 ID**：
 
 ```toml
 [[kv_namespaces]]
 binding = "BVV_KV"
-id = "刚刚拿到的 id"
-preview_id = "刚刚拿到的 preview id"
 ```
 
-> 绑定名必须是 `BVV_KV`，代码通过 `env.BVV_KV` 读写。
+首次 `npm run deploy` 时，Cloudflare 会自动创建一个 KV 命名空间并把 `id` 写回 `wrangler.toml`，
+**不需要提前手动创建，也不用复制粘贴 ID**。部署后记得把新增的那行 `id` 一起提交：
+
+```bash
+git add wrangler.toml && git commit -m "记录自动创建的 KV id"
+```
+
+> 变量名必须是 `BVV_KV`，代码通过 `env.BVV_KV` 读写。如果你改用别的名字，
+> 需要同步修改 `src/index.js` 顶部的 `KV_BINDING` 常量。
 
 #### 3. 设置环境变量（密钥）
 
@@ -167,41 +168,27 @@ routes = [
 > 项目已提交到 GitHub，`wrangler.toml` 里 `main`、`[assets]`、`[[kv_namespaces]]` 都写好了，
 > 网页端部署时 Cloudflare 会直接读这份配置，不需要你再改代码。
 
-#### 步骤 1：创建 KV 命名空间
+#### 步骤 1：确认 KV 变量名（不用手动创建）
 
-1. 登录 [Cloudflare 控制台](https://dash.cloudflare.com/)。
-2. 左侧菜单进入 **Storage & Databases** → **KV**（旧界面在 **Workers & Pages** → **KV**）。
-3. 点击 **Create instance** / **Create a namespace**。
-4. 名称填 `BVV_KV`，点击创建。
-5. 创建后在列表里点击该命名空间，复制它的 **Namespace ID**（一串 32 位十六进制字符）。
-
-> ⚠️ 名称建议就叫 `BVV_KV`，方便对照；真正决定绑定关系的是下面的「绑定名」，两者保持同名最不容易出错。
-
-#### 步骤 2：把 KV 绑定写进配置
-
-因为 `wrangler.toml` 是「部署配置的唯一来源」，网页端部署时会以它为准。把步骤 1 复制的 ID 填进去：
+KV 绑定已经写在 `wrangler.toml` 里，**只需要确认变量名是 `BVV_KV`**：
 
 ```toml
 [[kv_namespaces]]
 binding = "BVV_KV"
-id = "步骤 1 复制的 Namespace ID"
-preview_id = "可留空或填另一个命名空间的 ID"
 ```
 
-提交并推送到 GitHub：
+没有 `id` 也没关系——首次部署时 Cloudflare 会自动创建一个同名命名空间并完成绑定。
+你在控制台的 **Storage & Databases → KV** 里会看到它自动出现，不需要提前建、也不用复制 ID。
 
-```bash
-git add wrangler.toml
-git commit -m "填入 KV 命名空间 ID"
-git push
-```
+> 变量名必须是 `BVV_KV`，代码通过 `env.BVV_KV` 读写。
+> 若要改成别的名字，记得同步修改 `src/index.js` 顶部的 `KV_BINDING` 常量。
 
-> **为什么不能只在网页后台点「Add binding」？**
-> 后台手动加的绑定，会在下一次由 `wrangler deploy` 触发的部署时被 `wrangler.toml` 覆盖掉。
-> 项目和 Git 仓库绑定后，配置文件才是唯一可信来源，所以 KV ID 必须写进 `wrangler.toml`。
-> 只有当你**完全不使用 Git 集成**、纯手工在网页上创建 Worker 时，才适合在后台直接加绑定。
+> ⚠️ **不要改成在控制台手动添加绑定。**
+> 项目和 Git 仓库绑定后，`wrangler.toml` 是「部署配置的唯一来源」，
+> 每次 `wrangler deploy` 都会以它为准，覆盖掉控制台里手动加的绑定。
+> 只有在完全不使用 Git 集成、纯手工创建 Worker 时，才适合在后台直接加绑定。
 
-#### 步骤 3：创建 Worker 并连接 Git 仓库
+#### 步骤 2：创建 Worker 并连接 Git 仓库
 
 1. 左侧菜单进入 **Workers & Pages**。
 2. 点击 **Create application** → 选择 **GitHub**（或 GitLab）。
@@ -216,13 +203,16 @@ git push
    | **Deploy command** | `npx wrangler deploy`（默认值，不用改） |
    | **Root directory** | 留空（仓库根目录就是项目根目录） |
 
-5. 点击 **Save and Deploy**，等待首次部署完成。
-6. 部署成功后，页面会给出形如 `https://fairy-bvv.<你的子域>.workers.dev` 的地址，这就是你的站点。
+4. 点击 **Save and Deploy**，等待首次部署完成。
+5. 部署成功后，页面会给出形如 `https://fairy-bvv.<你的子域>.workers.dev` 的地址，这就是你的站点。
+
+> 首次部署时 Cloudflare 会自动创建 KV 命名空间。部署完成后，`wrangler.toml` 里会自动多出一行 `id`，
+> 把它提交回仓库即可，后续部署会复用同一个命名空间。
 
 > 本项目字体、样式、脚本都内联在 Worker 返回的 HTML 里，静态资源只有 `public/` 下的几张背景图，
 > 已通过 `wrangler.toml` 的 `[assets]` 打包，**不需要**额外的构建步骤或 CDN。
 
-#### 步骤 4：设置两个环境变量（密钥）
+#### 步骤 3：设置两个环境变量（密钥）
 
 这是网页端最容易卡住的一步——密钥**不在**构建配置里，而在 Worker 的运行时设置里。
 
@@ -246,7 +236,7 @@ git push
 > 它和 **Settings → Build → Build variables and secrets**（构建期变量，只在 CI 构建时有效）**不是同一回事**，
 > 千万不要加到后者，否则代码读不到。
 
-#### 步骤 5：验证部署
+#### 步骤 4：验证部署
 
 依次访问以下几个地址确认一切正常：
 
@@ -258,7 +248,7 @@ git push
 
 `/api/health` 是最快的自检手段，三项全是 `true` 就说明 KV 绑定和两个密钥都配好了。
 
-#### 步骤 6：绑定自定义域名（可选）
+#### 步骤 5：绑定自定义域名（可选）
 
 1. 进入 `fairy-bvv` → **Settings** → **Domains & Routes**。
 2. 点击 **Add** → **Custom domain**。
@@ -267,7 +257,7 @@ git push
 
 #### 关于自动部署
 
-完成步骤 3 后，仓库就与 Worker 绑定好了：
+完成步骤 2 后，仓库就与 Worker 绑定好了：
 
 - **推送到 `main`** → 自动构建并部署（生产）。
 - **推送到其他分支** → 自动生成一个 Preview 部署，不影响线上。
@@ -285,7 +275,7 @@ git push
 | 构建失败，提示 Worker 名称不匹配 | 控制台项目名与 `wrangler.toml` 的 `name` 不一致，改成一致（`fairy-bvv`） |
 | 部署成功但 `/kvset` 提示「尚未初始化」 | `KV_ADMIN_PASSWORD` 没设置，或加到了 Build variables 而不是运行时 Variables and Secrets |
 | 首页 500 / 背景图 404 | `[assets]` 的 `directory = "public"` 必须存在，确认 `public/` 已一并推送 |
-| `/api/health` 里 `kv: false` | `wrangler.toml` 里的 `id` 还是占位符，或填错了命名空间 ID |
+| `/api/health` 里 `kv: false` | `wrangler.toml` 里的 `binding` 被改动或删掉了，确认是 `binding = "BVV_KV"`；若是旧配置残留的占位符 `id`，删掉那行重新部署即可 |
 | 页面能打开但查视频报错 | B 站接口对部分机房 IP 有风控，见下方「常见问题」 |
 
 ---

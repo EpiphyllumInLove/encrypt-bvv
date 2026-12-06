@@ -1,19 +1,19 @@
 # 妖精 BVV · Cloudflare Worker 配置
 # 作者：花林妖精  |  协议：CC BY-SA 4.0
 #
-# 本文件是「部署配置的唯一来源」：无论是命令行部署，还是在 Cloudflare
+# 本文件是「部署配置的唯一来源」：无论用命令行部署，还是在 Cloudflare
 # 控制台用 Git 仓库部署（Workers Builds），都以这里的配置为准。
 #
-# ── 必改项 ────────────────────────────────────────────────────────────
-# KV 命名空间 ID 必须填真实值，否则部署后 /api/health 里 kv 会是 false。
+# ── KV 绑定：只需要确认变量名 ─────────────────────────────────────────
+# 下面只写了 binding，没写 id。首次 `wrangler deploy` 时 Cloudflare 会
+# 自动为你创建一个同名 KV 命名空间，并把 id 写回本文件——不需要提前
+# 手动创建，也不用复制粘贴任何 ID。
 #
-# 命令行方式：
-#   npx wrangler kv namespace create BVV_KV            # 拿 id
-#   npx wrangler kv namespace create BVV_KV --preview  # 拿 preview_id
+# 部署完成后本文件会多出一行类似：
+#   id = "a1b2c3d4e5f6..."
+# 把它一起提交即可，之后的部署会复用这个命名空间。
 #
-# 网页端方式：
-#   控制台 Storage & Databases → KV → 创建命名空间 → 复制 Namespace ID
-#   然后粘贴到下面 id 处，提交并推送到 GitHub 即可触发部署。
+# 变量名必须是 BVV_KV，代码通过 env.BVV_KV 读写。
 #
 # ── 密钥（不要写进本文件）─────────────────────────────────────────────
 # 命令行：  npx wrangler secret put KV_ADMIN_PASSWORD
@@ -32,8 +32,6 @@ workers_dev = true
 # Worker 会把 /bg-*.jpg 之类的请求转交给它。
 [[kv_namespaces]]
 binding = "BVV_KV"
-id = "PUT_YOUR_KV_NAMESPACE_ID_HERE"
-preview_id = "PUT_YOUR_PREVIEW_KV_NAMESPACE_ID_HERE"
 
 [observability]
 enabled = true
