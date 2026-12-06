@@ -1,0 +1,7 @@
+使用 ico.png 作为站点图标，移除品牌区圆形妖字
+
+- 新增 scripts/make-icons.mjs，从 ico.png 生成 favicon.ico 与多尺寸 PNG
+- 页面改为引用 /favicon.ico 与 /icon-*.png，替换原内联 SVG 图标
+- 品牌区圆形「妖」字徽标改为图标图片
+- 页脚补充背景插画署名：© 榛小豆
+- README 新增「素材声明」，说明背景图不在 CC BY-SA 4.0 授权范围内

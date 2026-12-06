@@ -12,8 +12,13 @@ export const LICENSE_NAME = 'CC BY-SA 4.0';
 export const LICENSE_URL = 'https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans';
 export const REPO_URL = 'https://github.com/EpiphyllumInLove/encrypt-bvv';
 
-const FAVICON =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f7f3ee'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%23b04a3f' stroke-width='3'/%3E%3Cpath d='M32 16v32' stroke='%23b04a3f' stroke-width='2' opacity='.55'/%3E%3C/svg%3E";
+/** 站点图标（由 scripts/make-icons.mjs 从 ico.png 生成）。 */
+export const ICON_TAGS = [
+  '<link rel="icon" href="/favicon.ico" sizes="any">',
+  '<link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png">',
+  '<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">',
+  '<link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">',
+].join('\n');
 
 /** 两个页面共用的基础样式（浅色和纸质感 + 半透明磨砂玻璃）。 */
 export const BASE_CSS = `
@@ -106,19 +111,16 @@ a:hover { text-decoration: underline; }
   flex-wrap: wrap;
 }
 
-.brand { display: flex; align-items: center; gap: 13px; }
+.brand { display: flex; align-items: center; gap: 12px; }
 
 .brand-mark {
-  width: 40px; height: 40px;
-  border-radius: 50%;
-  display: grid; place-items: center;
-  font-family: var(--serif);
-  font-size: 19px;
-  color: var(--seal);
-  background: rgba(255, 252, 248, 0.6);
-  border: 1px solid rgba(176, 71, 60, 0.32);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  width: 38px; height: 38px;
+  flex: 0 0 auto;
+  border-radius: 11px;
+  display: block;
+  background: rgba(255, 252, 248, 0.55);
+  border: 1px solid rgba(176, 71, 60, 0.18);
+  box-shadow: 0 4px 14px -8px rgba(60, 44, 48, 0.6);
 }
 
 .brand-text { display: flex; flex-direction: column; line-height: 1.3; }
@@ -286,7 +288,7 @@ export function shell({ title, bodyHtml }) {
 <title>${escapeAttr(title)} · ${BRAND}</title>
 <meta name="author" content="${AUTHOR}">
 <meta name="theme-color" content="#e9ecf1">
-<link rel="icon" href="${FAVICON}">
+${ICON_TAGS}
 <link rel="preload" as="image" href="/bg-1920.jpg">
 <style>${BASE_CSS}${FORM_CSS}${INFO_CSS}</style>
 </head>
@@ -347,7 +349,7 @@ export function renderHomePage({ siteTitle = BRAND } = {}) {
 <meta property="og:description" content="用 BV 号取回 KV 中的密文，并附带视频封面与标题。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${BRAND_LATIN}">
-<link rel="icon" href="${FAVICON}">
+${ICON_TAGS}
 <link rel="preload" as="image" href="/bg-1920.jpg">
 <style>${BASE_CSS}${FORM_CSS}${HOME_CSS}</style>
 </head>
@@ -355,7 +357,7 @@ export function renderHomePage({ siteTitle = BRAND } = {}) {
 <div class="wrap">
   <header class="topbar">
     <div class="brand">
-      <div class="brand-mark" aria-hidden="true">妖</div>
+      <img class="brand-mark" src="/icon-180.png" alt="" width="38" height="38">
       <div class="brand-text">
         <span class="brand-name">妖精 BVV</span>
       </div>    </div>
@@ -429,6 +431,8 @@ export function renderHomePage({ siteTitle = BRAND } = {}) {
     <span><a href="${LICENSE_URL}" target="_blank" rel="noopener noreferrer">${LICENSE_NAME}</a> · 可商用 · 可修改 · 修改版须署名原作者并以相同协议共享</span>
     <span class="sep">·</span>
     <a href="${REPO_URL}" target="_blank" rel="noopener noreferrer">${SLUG}</a>
+    <span class="sep">·</span>
+    <span>背景插画 © 榛小豆</span>
   </footer>
 </div>
 <script>${HOME_JS}</script>

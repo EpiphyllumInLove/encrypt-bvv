@@ -4,10 +4,7 @@
  * 协议：CC BY-SA 4.0
  */
 
-import { AUTHOR, BASE_CSS, BRAND, FORM_CSS, LICENSE_NAME, LICENSE_URL, REPO_URL } from './home.js';
-
-const FAVICON =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f7f3ee'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%23b04a3f' stroke-width='3'/%3E%3Cpath d='M32 16v32' stroke='%23b04a3f' stroke-width='2' opacity='.55'/%3E%3C/svg%3E";
+import { AUTHOR, BASE_CSS, BRAND, FORM_CSS, ICON_TAGS, LICENSE_NAME, LICENSE_URL, REPO_URL } from './home.js';
 
 function head(title) {
   return `<!DOCTYPE html>
@@ -19,7 +16,7 @@ function head(title) {
 <meta name="robots" content="noindex, nofollow">
 <meta name="author" content="${AUTHOR}">
 <meta name="theme-color" content="#e9ecf1">
-<link rel="icon" href="${FAVICON}">
+${ICON_TAGS}
 <link rel="preload" as="image" href="/bg-1920.jpg">
 <style>${BASE_CSS}${FORM_CSS}${ADMIN_CSS}</style>
 </head>`;
@@ -33,7 +30,9 @@ function footer() {
     <span class="sep">·</span>
     <a href="/">返回首页</a>
     <span class="sep">·</span>
-    <a href="${REPO_URL}" target="_blank" rel="noopener noreferrer">源代码</a>
+    <a href="${REPO_URL}" target="_blank" rel="noopener noreferrer">encrypt-bvv</a>
+    <span class="sep">·</span>
+    <span>背景插画 © 榛小豆</span>
   </footer>`;
 }
 
@@ -43,7 +42,7 @@ export function renderLoginPage({ error = '', notice = '' } = {}) {
 <div class="wrap narrow">
   <header class="topbar">
     <div class="brand">
-      <div class="brand-mark" aria-hidden="true">妖</div>
+      <img class="brand-mark" src="/icon-180.png" alt="" width="38" height="38">
       <div class="brand-text">
         <span class="brand-name">妖精 BVV</span>
       </div>
@@ -77,7 +76,7 @@ export function renderConsolePage() {
 <div class="wrap">
   <header class="topbar">
     <div class="brand">
-      <div class="brand-mark" aria-hidden="true">妖</div>
+      <img class="brand-mark" src="/icon-180.png" alt="" width="38" height="38">
       <div class="brand-text">
         <span class="brand-name">妖精 BVV</span>
       </div>
