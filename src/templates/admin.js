@@ -46,7 +46,6 @@ export function renderLoginPage({ error = '', notice = '' } = {}) {
       <div class="brand-mark" aria-hidden="true">妖</div>
       <div class="brand-text">
         <span class="brand-name">妖精 BVV</span>
-        <span class="brand-sub">KV Console</span>
       </div>
     </div>
     <a class="toplink" href="/">返回首页</a>
@@ -55,7 +54,6 @@ export function renderLoginPage({ error = '', notice = '' } = {}) {
   <main>
     <section class="card login-card">
       <h1>管理入口</h1>
-      <p class="login-sub">请输入部署时通过环境变量 <code>KV_ADMIN_PASSWORD</code> 设置的管理密码。</p>
       ${error ? `<p class="error" role="alert">${escapeHtml(error)}</p>` : ''}
       ${notice ? `<p class="notice">${escapeHtml(notice)}</p>` : ''}
       <form method="post" action="/kvset/login" autocomplete="off">
@@ -64,7 +62,6 @@ export function renderLoginPage({ error = '', notice = '' } = {}) {
                autocomplete="current-password" placeholder="••••••••">
         <button class="submit wide" type="submit">进入控制台</button>
       </form>
-      <p class="login-foot">密码仅保存在 Worker 环境变量中，本页面不会写入或缓存任何凭据。</p>
     </section>
   </main>
 
@@ -83,7 +80,6 @@ export function renderConsolePage() {
       <div class="brand-mark" aria-hidden="true">妖</div>
       <div class="brand-text">
         <span class="brand-name">妖精 BVV</span>
-        <span class="brand-sub">KV Console</span>
       </div>
     </div>
     <div class="top-actions">
@@ -118,8 +114,7 @@ export function renderConsolePage() {
         </div>
       </form>
       <details class="encrypt-box">
-        <summary>加密工具（可选）</summary>
-        <p>输入明文，使用 Worker 环境变量 <code>ENCRYPTION_SECRET</code> 生成与 BV 号绑定的密文，结果会填回上方「密文」框。</p>
+        <summary>加密工具</summary>
         <textarea id="plainInput" rows="3" spellcheck="false" placeholder="要加密的明文内容…"></textarea>
       </details>
     </section>
@@ -164,20 +159,12 @@ const ADMIN_CSS = `
 
 .login-card { margin-top: 52px; padding: 30px 26px; }
 .login-card h1 {
-  margin: 0 0 10px;
+  margin: 0 0 20px;
   font-family: var(--serif);
   font-size: 23px; font-weight: 700;
   color: var(--ink);
 }
-.login-sub { margin: 0 0 20px; color: var(--ink-soft); font-size: 13.5px; }
-.login-sub code, .encrypt-box code {
-  font-family: var(--mono); font-size: 12px;
-  background: rgba(96, 78, 82, 0.1);
-  padding: 1px 6px; border-radius: 5px;
-  color: var(--ink-soft);
-}
 .submit.wide { width: 100%; margin-top: 18px; }
-.login-foot { margin: 16px 0 0; font-size: 11.5px; color: var(--ink-ghost); }
 
 .editor { margin-top: 28px; padding: 19px; }
 .grid { display: grid; gap: 13px; }
@@ -185,8 +172,7 @@ const ADMIN_CSS = `
 
 .encrypt-box { margin-top: 17px; padding-top: 13px; border-top: 1px dashed var(--line); }
 .encrypt-box summary { cursor: pointer; font-size: 13px; color: var(--ink-soft); }
-.encrypt-box p { font-size: 12.5px; color: var(--ink-faint); margin: 10px 0; }
-.encrypt-box textarea { margin-top: 4px; }
+.encrypt-box textarea { margin-top: 10px; }
 
 .list-card { margin-top: 17px; padding: 19px; }
 .list-head { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; align-items: center; }

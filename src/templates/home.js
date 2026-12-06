@@ -125,10 +125,6 @@ a:hover { text-decoration: underline; }
   font-size: 20px; font-weight: 700; letter-spacing: 0.08em;
   color: var(--ink);
 }
-.brand-sub {
-  font-size: 10px; letter-spacing: 0.3em;
-  color: var(--ink-ghost); text-transform: uppercase;
-}
 
 .toplink {
   font-size: 12.5px;
@@ -358,7 +354,6 @@ export function renderHomePage({ siteTitle = BRAND } = {}) {
       <div class="brand-mark" aria-hidden="true">妖</div>
       <div class="brand-text">
         <span class="brand-name">妖精 BVV</span>
-        <span class="brand-sub">Fairy Vault</span>
       </div>
     </div>
     <a class="toplink" href="/kvset">管理入口</a>
@@ -367,7 +362,7 @@ export function renderHomePage({ siteTitle = BRAND } = {}) {
   <main>
     <section class="hero">
       <h1>用 BV 号<br>取回<span class="accent">密文</span></h1>
-      <p class="hero-sub">粘贴 Bilibili 视频链接、b23.tv 短链，或直接输入 BV / AV 号 —— 前缀大小写随意。站点会用 BV 号作为键，从 KV 里取出对应的密文，并附带视频封面与标题。</p>
+      <p class="hero-sub">粘贴 Bilibili 视频链接、b23.tv 短链，或直接输入 BV / AV 号，前缀大小写不限。</p>
     </section>
 
     <section class="card search" aria-label="视频查询">
@@ -389,9 +384,6 @@ export function renderHomePage({ siteTitle = BRAND } = {}) {
           </button>
         </div>
       </form>
-      <p class="hint">
-        支持：完整链接 · b23.tv 短链 · <code>BV1xx411c7mD</code> · <code>bv1xx411c7mD</code> · <code>av170001</code> · <code>aV170001</code>
-      </p>
       <p id="errorBox" class="error" role="alert" hidden></p>
     </section>
 
@@ -487,19 +479,6 @@ const HOME_CSS = `
 }
 .submit.loading .spinner { display: inline-block; }
 @keyframes spin { to { transform: rotate(360deg); } }
-
-.hint {
-  margin: 13px 2px 0;
-  font-size: 12.5px;
-  color: var(--ink-soft);
-}
-.hint code {
-  font-family: var(--mono); font-size: 12px;
-  background: rgba(255, 253, 250, 0.72);
-  border: 1px solid var(--line-soft);
-  padding: 1px 7px; border-radius: 5px;
-  color: var(--ink);
-}
 
 .error { margin: 13px 0 0; }
 .error[hidden] { display: none; }
