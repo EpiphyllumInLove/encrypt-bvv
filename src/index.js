@@ -94,6 +94,11 @@ async function route(request, env, ctx) {
     return handleVideo(request, env);
   }
 
+  // 诊断：逐个探测 B 站通道，便于在部署环境快速定位问题
+  if (path === '/api/diagnose' && (method === 'GET' || method === 'HEAD')) {
+    return handleDiagnose(url);
+  }
+
   if (path === '/api/health') {
     return ok({
       service: 'encrypt-bvv',
@@ -162,6 +167,77 @@ function normalizePath(pathname) {
 async function requireAdmin(request, env) {
   if (!(await isConfigured(env))) return false;
   return isAuthed(request, env);
+}
+
+/* ------------------------------------------------------------------ */
+/* 诊断                                                                */
+/* ------------------------------------------------------------------ */
+
+/**
+ * 逐条探测 B 站通道，返回每个通道的状态码与业务码。
+ * 用法：/api/diagnose?bvid=BV1GJ411x7h7
+ */
+async function handleDiagnose(url) {
+  const input = url.searchParams.get('bvid') || 'BV1GJ411x7h7';
+  const parsed = parseInput(input);
+  if (!parsed) return fail('无法识别的输入。', 400);
+
+  const query =
+    parsed.kind === 'aid' ? 'aid=' + encodeURIComponent(parsed.aid) : 'bvid=' + encodeURIComponent(parsed.bvid);
+  const pageUrl =
+    parsed.kind === 'aid'
+      ? `https://www.bilibili.com/video/av${encodeURIComponent(parsed.aid)}/`
+      : `https://www.bilibili.com/video/${encodeURIComponent(parsed.bvid)}/`;
+
+  const targets = [
+    { name: 'view', url: 'https://api.bilibili.com/x/web-interface/view?' + query },
+    { name: 'wbi', url: 'https://api.bilibili.com/x/web-interface/wbi/view?' + query },
+    { name: 'spi', url: 'https://api.bilibili.com/x/frontend/finger/spi' },
+    { name: 'html', url: pageUrl },
+  ];
+
+  const results = await Promise.all(
+    targets.map(async (target) => {
+      const started = Date.now();
+      try {
+        const response = await fetch(target.url, {
+          headers: {
+            'User-Agent':
+              'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+            Referer: 'https://www.bilibili.com/',
+            Accept: target.name === 'html' ? 'text/html' : 'application/json',
+          },
+          signal: AbortSignal.timeout(8000),
+        });
+        const body = await response.text();
+        let code = null;
+        if (target.name !== 'html' && target.name !== 'spi') {
+          try {
+            code = JSON.parse(body)?.code ?? null;
+          } catch {
+            code = null;
+          }
+        }
+        return {
+          channel: target.name,
+          status: response.status,
+          code,
+          ms: Date.now() - started,
+          preview: body.slice(0, 120).replace(/\s+/g, ' '),
+        };
+      } catch (error) {
+        return {
+          channel: target.name,
+          status: null,
+          code: null,
+          ms: Date.now() - started,
+          error: String(error?.message || error),
+        };
+      }
+    }),
+  );
+
+  return ok({ input, results });
 }
 
 /* ------------------------------------------------------------------ */

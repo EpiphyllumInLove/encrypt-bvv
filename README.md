@@ -256,7 +256,7 @@ binding = "BVV_KV"
 | 部署成功但 `/kvset` 提示「尚未初始化」 | `KV_ADMIN_PASSWORD` 没设置，或加到了 Build variables 而不是运行时 Variables and Secrets |
 | 首页 500 / 背景图 404 | `[assets]` 的 `directory = "public"` 必须存在，确认 `public/` 已一并推送 |
 | `/api/health` 里 `kv: false` | `wrangler.toml` 里的 `binding` 被改动或删掉了，确认是 `binding = "BVV_KV"`；若是旧配置残留的占位符 `id`，删掉那行重新部署即可 |
-| 页面能打开但查视频报错 | B 站接口对部分机房 IP 有风控，见下方「常见问题」 |
+| 页面能打开但查视频报错 | B 站对机房 IP 有风控；先访问 `/api/diagnose?bvid=BV1GJ411x7h7` 看哪条通道失败，详见下方「常见问题」 |
 
 ---
 
@@ -345,6 +345,7 @@ iv   = 12 字节随机数
 | `GET` | `/api/kv/export` | 导出全部 `[{ key, value }]` |
 | `POST` | `/api/kv/import` | 导入 `{ "items": [{ "key": "...", "value": "..." }] }` |
 | `GET` | `/api/health` | 健康检查（KV 绑定 / 环境变量是否就绪） |
+| `GET` | `/api/diagnose?bvid=BV...` | 逐个探测 B 站各通道的状态码与业务码，用于排查解析失败 |
 
 ---
 
@@ -379,9 +380,26 @@ node test/check.mjs
 
 ## 常见问题
 
+**Q：部署后查视频一直失败，本地却正常？**
+B 站对**机房 IP**（Cloudflare Worker 的出口）有风控，常见表现是 HTTP 412 或业务码 `-352`。
+站点已内置三级降级，会自动依次尝试：
+
+1. `x/web-interface/view`（附带 buvid3 Cookie）
+2. `x/web-interface/wbi/view`
+3. 直接抓视频页 HTML，从 `og:` 标签解析
+
+若三条全部失败，会提示「B 站拒绝了来自当前服务器网络的请求（风控）」。可先访问诊断接口确认：
+
+```
+https://你的域名/api/diagnose?bvid=BV1GJ411x7h7
+```
+
+它会逐个返回每个通道的 HTTP 状态、业务码与耗时。四条中只要 `view` / `wbi` / `html` 有一条返回 200 且 `code: 0`，解析就能成功。
+如果全部失败，通常是该出口 IP 被 B 站封禁，可稍后重试、更换部署区域，或绑定自定义域名后再试。
+
 **Q：提示「B 站接口返回异常」或 502？**
-B 站对部分地区/机房 IP 有风控。视频查询走的是 Worker 出口 IP，换区域或稍后重试即可。
-Worker 已附带浏览器 UA 与 Referer，正常情况下无需 Cookie。
+先按上面的诊断接口看具体哪个通道失败。偶发失败多为限流，稍后重试即可。
+Worker 已附带浏览器 UA、Referer 与 buvid Cookie，正常情况下无需登录态。
 
 **Q：`/kvset` 打开是「管理入口尚未初始化」？**
 说明 `KV_ADMIN_PASSWORD` 没设置。命令行方式执行 `npx wrangler secret put KV_ADMIN_PASSWORD`；
