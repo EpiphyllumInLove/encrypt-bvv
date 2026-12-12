@@ -13,7 +13,8 @@ const BASE_SECURITY_HEADERS = {
     "default-src 'self'",
     "img-src 'self' https: data:",
     "style-src 'self' 'unsafe-inline'",
-    "script-src 'self' 'unsafe-inline'",
+    // api.bilibili.com 用于浏览器侧 JSONP 降级（服务端出口被风控时）
+    "script-src 'self' 'unsafe-inline' https://api.bilibili.com",
     "connect-src 'self'",
     "font-src 'self' data:",
     "base-uri 'none'",

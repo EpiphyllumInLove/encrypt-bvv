@@ -650,22 +650,159 @@ const HOME_JS = `
     }
     setLoading(true);
     try {
-      var response = await fetch('/api/video', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ input: value })
-      });
-      var payload = await response.json().catch(function () { return {}; });
-      if (!response.ok || !payload.ok) {
-        throw new Error(payload.error || ('请求失败（HTTP ' + response.status + '）'));
-      }
+      var payload = await requestServer(value);
       render(payload);
     } catch (error) {
+      // 服务端被 B 站风控（机房 IP 被封）时，改用访客浏览器直接请求 B 站。
+      if (error && error.fallback) {
+        try {
+          var clientData = await resolveInBrowser(value);
+          var cipherData = await fetchCipher(clientData.bvid);
+          render({
+            bvid: clientData.bvid,
+            aid: clientData.aid,
+            title: clientData.title,
+            cover: clientData.cover,
+            cipher: cipherData.cipher || '',
+            hint: cipherData.hint || ''
+          });
+          return;
+        } catch (clientError) {
+          result.hidden = true;
+          showError(clientError && clientError.message ? clientError.message : '解析失败，请稍后再试。');
+          return;
+        }
+      }
       result.hidden = true;
       showError(error && error.message ? error.message : '网络异常，请稍后再试。');
     } finally {
       setLoading(false);
     }
+  }
+
+  /** 请求本站服务端。被风控时抛出带 fallback 标记的错误。 */
+  async function requestServer(value) {
+    var response;
+    try {
+      response = await fetch('/api/video', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ input: value })
+      });
+    } catch (error) {
+      var networkError = new Error('网络异常，请稍后再试。');
+      networkError.fallback = true;
+      throw networkError;
+    }
+    var payload = await response.json().catch(function () { return {}; });
+    if (response.ok && payload.ok) return payload;
+
+    var err = new Error(payload.error || ('请求失败（HTTP ' + response.status + '）'));
+    var code = payload.code || '';
+    if (code === 'RISK_BLOCKED' || code === 'NETWORK' || code === 'HTTP_412' || code === 'HTTP_429' || code === 'ALL_FAILED') {
+      err.fallback = true;
+    }
+    throw err;
+  }
+
+  /**
+   * 浏览器侧解析：先把输入交给服务端做「仅解析」（短链需要跳转），
+   * 再用 JSONP 直接向 B 站取标题与封面。用的是访客自己的 IP，不会被机房风控波及。
+   */
+  async function resolveInBrowser(value) {
+    var ref = parseLocal(value);
+    if (!ref) {
+      var resolveResponse = await fetch('/api/video', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ input: value, resolveOnly: true })
+      });
+      var resolvePayload = await resolveResponse.json().catch(function () { return {}; });
+      if (!resolveResponse.ok || !resolvePayload.ok) {
+        throw new Error(resolvePayload.error || '无法识别输入内容。');
+      }
+      ref = { kind: resolvePayload.kind, bvid: resolvePayload.bvid, aid: resolvePayload.aid };
+    }
+
+    var data = await jsonpView(ref);
+    if (!data) throw new Error('B 站接口没有返回数据。');
+
+    return {
+      bvid: data.bvid,
+      aid: data.aid,
+      title: data.title || '未命名视频',
+      cover: upgradeCover(data.pic)
+    };
+  }
+
+  /** 本地解析 BV / AV / 链接；短链返回 null，交由服务端跳转。 */
+  function parseLocal(raw) {
+    var text = String(raw || '').trim();
+    var bv = /^[Bb][Vv]([0-9A-Za-z]{10})$/.exec(text);
+    if (bv) return { kind: 'bvid', bvid: 'BV' + bv[1] };
+    var av = /^[Aa][Vv](\\d{1,20})$/.exec(text);
+    if (av) return { kind: 'aid', aid: av[1] };
+    var isShort = /b23\\.tv|bili2233|bili22\\.cn|bili23\\.cn|bili33\\.cn/i.test(text);
+    if (!isShort) {
+      var inlineBv = /[Bb][Vv]([0-9A-Za-z]{10})/.exec(text);
+      if (inlineBv) return { kind: 'bvid', bvid: 'BV' + inlineBv[1] };
+      var inlineAv = /[Aa][Vv](\\d{1,20})/.exec(text);
+      if (inlineAv) return { kind: 'aid', aid: inlineAv[1] };
+    }
+    return null;
+  }
+
+  /** 用 JSONP 调 B 站 view 接口，避免跨域限制。 */
+  function jsonpView(ref) {
+    return new Promise(function (resolve, reject) {
+      var cbName = '__bvv_cb_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+      var script = document.createElement('script');
+      var finish = function (fn, arg) {
+        clearTimeout(timer);
+        try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+        if (script.parentNode) script.parentNode.removeChild(script);
+        fn(arg);
+      };
+      var timer = setTimeout(function () {
+        finish(reject, new Error('B 站接口响应超时，请稍后再试。'));
+      }, 12000);
+
+      window[cbName] = function (payload) {
+        if (!payload || payload.code !== 0 || !payload.data) {
+          var msg = (payload && payload.message) || '未知错误';
+          finish(reject, new Error('B 站返回：' + msg + '（code ' + (payload && payload.code) + '）'));
+          return;
+        }
+        finish(resolve, payload.data);
+      };
+
+      script.onerror = function () {
+        finish(reject, new Error('无法连接 B 站接口，请检查网络。'));
+      };
+
+      var q = ref.kind === 'aid'
+        ? 'aid=' + encodeURIComponent(ref.aid)
+        : 'bvid=' + encodeURIComponent(ref.bvid);
+      script.src = 'https://api.bilibili.com/x/web-interface/view?' + q +
+        '&jsonp=jsonp&callback=' + cbName;
+      document.head.appendChild(script);
+    });
+  }
+
+  function upgradeCover(pic) {
+    var v = String(pic || '');
+    if (v.indexOf('//') === 0) return 'https:' + v;
+    if (v.indexOf('http://') === 0) return 'https://' + v.slice(7);
+    return v;
+  }
+
+  async function fetchCipher(bvid) {
+    try {
+      var response = await fetch('/api/cipher?bvid=' + encodeURIComponent(bvid));
+      var payload = await response.json().catch(function () { return {}; });
+      if (response.ok && payload.ok) return payload;
+    } catch (e) { /* 忽略，密文留空 */ }
+    return { cipher: '', hint: '该视频尚未在 KV 中设置密文。' };
   }
 
   form.addEventListener('submit', submit);

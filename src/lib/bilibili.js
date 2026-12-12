@@ -204,6 +204,16 @@ async function resolveShortLink(shortUrl) {
 }
 
 /**
+ * 把任意输入解析成 { kind: 'bvid', bvid } 或 { kind: 'aid', aid }。
+ * 短链需要跟随跳转，因此仍在服务端完成。
+ */
+export async function resolveRef(parsed) {
+  if (!parsed) throw new VideoError('请先输入视频链接、BV 号或 AV 号。', 'EMPTY');
+  if (parsed.kind === 'short') return resolveShortLink(parsed.url);
+  return parsed;
+}
+
+/**
  * 获取视频信息：{ bvid, aid, title, cover }。
  *
  * B 站对机房 IP（Cloudflare 出口）有风控，单一接口经常返回 412 / -352，
@@ -211,14 +221,12 @@ async function resolveShortLink(shortUrl) {
  *   1. 官方 view 接口（带 buvid Cookie）
  *   2. wbi/view 接口（同一数据、风控策略略有不同）
  *   3. 直接抓视频页 HTML，从 og: 标签与 __INITIAL_STATE__ 里取
+ *
+ * 若整段出口 IP 被封（所有通道都返回 -412），服务端无法解析；
+ * 前端会自动改用访客浏览器直接请求 B 站（JSONP），见 templates/home.js。
  */
 export async function fetchVideoInfo(parsed) {
-  let ref = parsed;
-  if (!ref) throw new VideoError('请先输入视频链接、BV 号或 AV 号。', 'EMPTY');
-
-  if (ref.kind === 'short') {
-    ref = await resolveShortLink(ref.url);
-  }
+  let ref = await resolveRef(parsed);
 
   const cookie = await getBuvidCookie();
   const withCookie = cookie ? { Cookie: cookie } : {};

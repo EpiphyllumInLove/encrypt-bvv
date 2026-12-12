@@ -18,7 +18,7 @@
  *   GET  /license          开源协议全文
  */
 
-import { parseInput, fetchVideoInfo, VideoError } from './lib/bilibili.js';
+import { parseInput, fetchVideoInfo, resolveRef, VideoError } from './lib/bilibili.js';
 import { encrypt, CipherError } from './lib/crypto.js';
 import {
   checkPassword,
@@ -92,6 +92,11 @@ async function route(request, env, ctx) {
 
   if (path === '/api/video' && method === 'POST') {
     return handleVideo(request, env);
+  }
+
+  // 按 BV 号读取密文（公开只读），供前端浏览器侧解析成功后使用
+  if (path === '/api/cipher' && (method === 'GET' || method === 'HEAD')) {
+    return handleCipher(url, env);
   }
 
   // 诊断：逐个探测 B 站通道，便于在部署环境快速定位问题
@@ -194,6 +199,7 @@ async function handleDiagnose(url) {
     { name: 'wbi', url: 'https://api.bilibili.com/x/web-interface/wbi/view?' + query },
     { name: 'spi', url: 'https://api.bilibili.com/x/frontend/finger/spi' },
     { name: 'html', url: pageUrl },
+    { name: 'b23', url: 'https://b23.tv/BV1GJ411x7h7' },
   ];
 
   const results = await Promise.all(
@@ -261,6 +267,18 @@ async function handleVideo(request, env) {
     return fail('无法识别输入内容，请检查链接、BV 号或 AV 号是否正确。', 422);
   }
 
+  // 仅解析输入（含短链跳转），不请求 B 站数据。
+  // 前端在服务端被风控时可先用它拿到 BV 号，再自己走 JSONP 取详情。
+  if (body?.resolveOnly === true) {
+    try {
+      const ref = await resolveRef(parsed);
+      return ok({ kind: ref.kind, bvid: ref.bvid || '', aid: ref.aid || '' });
+    } catch (error) {
+      if (error instanceof VideoError) return fail(error.message, 422, { code: error.code });
+      throw error;
+    }
+  }
+
   let info;
   try {
     info = await fetchVideoInfo(parsed);
@@ -287,6 +305,28 @@ async function handleVideo(request, env) {
     cipher,
     hint: cipher ? '' : '该视频尚未在 KV 中设置密文。',
   });
+}
+
+/**
+ * 仅按 BV 号取回密文，供前端在浏览器侧解析成功后调用。
+ * 只读 KV，不触达 B 站。
+ */
+async function handleCipher(url, env) {
+  const bvid = normalizeBvKey(url.searchParams.get('bvid'));
+  if (!bvid) return fail('BV 号格式不正确。', 400);
+
+  const kv = kvBinding(env);
+  if (!kv) return fail('KV 命名空间未绑定，请检查 wrangler 配置。', 500);
+
+  let cipher = '';
+  try {
+    cipher = (await kv.get(bvid)) ?? '';
+  } catch (error) {
+    console.error('[encrypt-bvv] KV 读取失败:', error);
+    return fail('读取 KV 失败。', 500);
+  }
+
+  return ok({ bvid, cipher, hint: cipher ? '' : '该视频尚未在 KV 中设置密文。' });
 }
 
 /* ------------------------------------------------------------------ */
