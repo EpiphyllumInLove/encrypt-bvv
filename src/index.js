@@ -303,7 +303,7 @@ async function handleVideo(request, env) {
     title: info.title,
     cover: info.cover,
     cipher,
-    hint: cipher ? '' : '该视频尚未在 KV 中设置密文。',
+    hint: cipher ? '' : '暂无密文',
   });
 }
 
@@ -326,7 +326,7 @@ async function handleCipher(url, env) {
     return fail('读取 KV 失败。', 500);
   }
 
-  return ok({ bvid, cipher, hint: cipher ? '' : '该视频尚未在 KV 中设置密文。' });
+  return ok({ bvid, cipher, hint: cipher ? '' : '暂无密文' });
 }
 
 /* ------------------------------------------------------------------ */

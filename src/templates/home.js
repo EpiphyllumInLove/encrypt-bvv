@@ -243,26 +243,6 @@ input::placeholder, textarea::placeholder { color: #9c9297; }
   letter-spacing: 0.05em;
 }
 
-.block-head {
-  display: flex; align-items: center; gap: 9px;
-  font-family: var(--serif);
-  font-size: 13px; letter-spacing: 0.14em;
-  color: var(--ink-soft);
-  margin-bottom: 13px;
-}
-.block-head .ord {
-  font-size: 11px;
-  color: var(--seal);
-  border: 1px solid rgba(176, 71, 60, 0.3);
-  border-radius: 50%;
-  width: 20px; height: 20px;
-  display: grid; place-items: center;
-  letter-spacing: 0;
-  flex: 0 0 auto;
-}
-
-.note { font-size: 12px; color: var(--ink-faint); }
-
 .error {
   margin: 0 0 16px; padding: 11px 14px; border-radius: 10px; font-size: 13.5px;
   color: #7a2418; background: rgba(176, 71, 60, 0.12); border: 1px solid rgba(176, 71, 60, 0.3);
@@ -341,12 +321,12 @@ export function renderHomePage({ siteTitle = BRAND } = {}) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${escapeAttr(siteTitle)} · 用 BV 号取回密文</title>
-<meta name="description" content="输入 Bilibili 视频链接、b23.tv 短链、BV 号或 AV 号，以 BV 号为键从 KV 取回对应密文，并显示视频封面与标题。">
+<meta name="description" content="输入 Bilibili 视频链接、b23.tv 短链、BV 号或 AV 号，取回视频封面、标题与密文。">
 <meta name="author" content="${AUTHOR}">
 <meta name="application-name" content="${BRAND_LATIN}">
 <meta name="theme-color" content="#e9ecf1">
 <meta property="og:title" content="${escapeAttr(siteTitle)}">
-<meta property="og:description" content="用 BV 号取回 KV 中的密文，并附带视频封面与标题。">
+<meta property="og:description" content="输入 BV 号，取回视频封面、标题与密文。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${BRAND_LATIN}">
 ${ICON_TAGS}
@@ -360,8 +340,8 @@ ${ICON_TAGS}
       <img class="brand-mark" src="/icon-180.png" alt="" width="38" height="38">
       <div class="brand-text">
         <span class="brand-name">妖精 BVV</span>
-      </div>    </div>
-    <a class="toplink" href="/kvset">管理入口</a>
+      </div>
+    </div>
   </header>
 
   <main>
@@ -395,7 +375,6 @@ ${ICON_TAGS}
     <section id="result" class="result" hidden aria-live="polite">
       <div class="stack">
         <article class="card block">
-          <div class="block-head"><span class="ord">一</span>视频封面</div>
           <div class="cover-frame">
             <a id="coverLink" href="#" target="_blank" rel="noopener noreferrer">
               <img id="coverImg" alt="视频封面" loading="lazy" referrerpolicy="no-referrer">
@@ -405,7 +384,6 @@ ${ICON_TAGS}
         </article>
 
         <article class="card block">
-          <div class="block-head"><span class="ord">二</span>视频标题</div>
           <h2 id="videoTitle" class="video-title">—</h2>
           <p class="meta">
             <span id="bvTag" class="tag">BV</span>
@@ -414,11 +392,9 @@ ${ICON_TAGS}
         </article>
 
         <article class="card block">
-          <div class="block-head"><span class="ord">三</span>密文</div>
           <pre id="cipherText" class="cipher">—</pre>
           <div class="cipher-actions">
             <button id="copyCipher" class="mini" type="button">复制密文</button>
-            <span id="cipherNote" class="note"></span>
           </div>
         </article>
       </div>
@@ -513,6 +489,8 @@ const HOME_CSS = `
   display: grid; place-items: center;
   color: var(--ink-faint); font-size: 13px;
 }
+/* 必须显式覆盖：display:grid 会压掉 hidden 属性自带的 display:none */
+.cover-fallback[hidden] { display: none; }
 
 .video-title {
   margin: 0 0 13px;
@@ -602,6 +580,9 @@ const HOME_JS = `
   document.getElementById('coverImg').addEventListener('error', function () {
     document.getElementById('coverFallback').hidden = false;
   });
+  document.getElementById('coverImg').addEventListener('load', function () {
+    if (this.naturalWidth > 0) document.getElementById('coverFallback').hidden = true;
+  });
 
   document.getElementById('copyBv').addEventListener('click', function () {
     copy(state.bvid, this, '已复制');
@@ -616,24 +597,21 @@ const HOME_JS = `
 
     var cover = document.getElementById('coverImg');
     var fallback = document.getElementById('coverFallback');
+    fallback.hidden = true;
     cover.src = data.cover || '';
     cover.alt = (data.title || '视频封面');
-    fallback.hidden = true;
     document.getElementById('coverLink').href = 'https://www.bilibili.com/video/' + encodeURIComponent(data.bvid || '');
 
     document.getElementById('videoTitle').textContent = data.title || '未命名视频';
     document.getElementById('bvTag').textContent = data.bvid || 'BV';
 
     var cipherEl = document.getElementById('cipherText');
-    var note = document.getElementById('cipherNote');
     if (data.cipher) {
       cipherEl.textContent = data.cipher;
       cipherEl.classList.remove('empty');
-      note.textContent = '已从 KV 命名空间读取';
     } else {
-      cipherEl.textContent = data.hint || '该视频尚未在 KV 中设置密文。';
+      cipherEl.textContent = '暂无密文';
       cipherEl.classList.add('empty');
-      note.textContent = '';
     }
     result.hidden = false;
     result.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -802,7 +780,7 @@ const HOME_JS = `
       var payload = await response.json().catch(function () { return {}; });
       if (response.ok && payload.ok) return payload;
     } catch (e) { /* 忽略，密文留空 */ }
-    return { cipher: '', hint: '该视频尚未在 KV 中设置密文。' };
+    return { cipher: '', hint: '暂无密文' };
   }
 
   form.addEventListener('submit', submit);

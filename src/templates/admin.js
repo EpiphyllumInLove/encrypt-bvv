@@ -169,6 +169,25 @@ const ADMIN_CSS = `
 .grid { display: grid; gap: 13px; }
 .editor-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 15px; }
 
+.block-head {
+  display: flex; align-items: center; gap: 9px;
+  font-family: var(--serif);
+  font-size: 13px; letter-spacing: 0.14em;
+  color: var(--ink-soft);
+  margin-bottom: 13px;
+}
+.block-head .ord {
+  font-size: 11px;
+  color: var(--seal);
+  border: 1px solid rgba(176, 71, 60, 0.3);
+  border-radius: 50%;
+  width: 20px; height: 20px;
+  display: grid; place-items: center;
+  letter-spacing: 0;
+  flex: 0 0 auto;
+}
+.note { font-size: 12px; color: var(--ink-faint); }
+
 .encrypt-box { margin-top: 17px; padding-top: 13px; border-top: 1px dashed var(--line); }
 .encrypt-box summary { cursor: pointer; font-size: 13px; color: var(--ink-soft); }
 .encrypt-box textarea { margin-top: 10px; }

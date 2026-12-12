@@ -15,3 +15,6 @@ Thumbs.db
 # 本地截图与浏览器调试产物
 shots/
 .edge-profile*/
+
+# 浏览器自动化调试目录
+.edge-*
